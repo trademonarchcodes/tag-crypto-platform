@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">TAG Token emblem</title><desc id="desc">Gold TAG lettering on a violet globe inside a futuristic coin.</desc>
+<defs>
+ <radialGradient id="bg" cx="50%" cy="42%" r="70%"><stop stop-color="#32105f"/><stop offset=".58" stop-color="#10091f"/><stop offset="1" stop-color="#05040b"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".28" stop-color="#d99a2c"/><stop offset=".58" stop-color="#fff0a1"/><stop offset="1" stop-color="#9c5b12"/></linearGradient>
+ <radialGradient id="globe" cx="40%" cy="30%" r="75%"><stop stop-color="#bd80ff"/><stop offset=".45" stop-color="#6422c8"/><stop offset="1" stop-color="#16082f"/></radialGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1bfff"/><stop offset=".5" stop-color="#a72cff"/><stop offset="1" stop-color="#5b12c9"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="256" cy="256" r="246" fill="#080511" stroke="url(#gold)" stroke-width="13"/>
+<circle cx="256" cy="256" r="228" fill="url(#bg)" stroke="#a54aff" stroke-width="4"/>
+<circle cx="256" cy="256" r="188" fill="url(#globe)" opacity=".94" stroke="#b35bff" stroke-width="3"/>
+<path d="M91 210h330M91 302h330M256 65v382" stroke="#9b45ff" stroke-width="2" opacity=".22"/>
+<path d="M118 158l36 0 18-18h48M394 158h-36l-18-18h-48M118 354h36l18 18h48M394 354h-36l-18 18h-48" fill="none" stroke="#c36aff" stroke-width="4" opacity=".8"/>
+<g fill="none" stroke="#d18aff" stroke-width="4" opacity=".9"><path d="M88 190h50l18-18h42M424 190h-50l-18-18h-42M88 322h50l18 18h42M424 322h-50l-18 18h-42"/></g>
+<g fill="#f1c66d"><path d="m86 248 9 19 20 2-15 13 5 20-19-11-18 11 5-20-15-13 20-2z"/><path d="m426 248 9 19 20 2-15 13 5 20-19-11-18 11 5-20-15-13 20-2z"/></g>
+<text x="256" y="108" text-anchor="middle" fill="#f4d58a" font-family="Arial,sans-serif" font-size="25" letter-spacing="9">TAG TOKEN</text>
+<path d="M105 390 Q256 458 407 390" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<text x="256" y="426" text-anchor="middle" fill="#f4d58a" font-family="Arial,sans-serif" font-size="19" letter-spacing="5">TRADE • STAKE • GROW</text>
+<g filter="url(#glow)">
+ <path d="M112 226h165l-29 31H145v65h-33z" fill="url(#gold)" stroke="#fff0b2" stroke-width="2"/>
+ <path d="M242 226h37l76 96h-39l-18-24h-66l-18 24h-39z" fill="url(#gold)" stroke="#fff0b2" stroke-width="2"/>
+ <path d="M270 276h44l-20 24h-44z" fill="url(#violet)"/>
+ <path d="M395 225c-5-25-29-39-62-39h-42l-23 28h65c17 0 26 7 26 18 0 10-9 17-25 17h-52l-25 29h83c37 0 60-19 60-48 0-2 0-4-1-5z" fill="url(#gold)" stroke="#fff0b2" stroke-width="2"/>
+ <path d="M390 300h-77l-25 28h102z" fill="url(#gold)"/>
+</g>
+<path d="M112 347Q230 426 391 343" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
+<circle cx="256" cy="256" r="240" fill="none" stroke="#d78aff" stroke-width="2" opacity=".5"/>
+</svg>
