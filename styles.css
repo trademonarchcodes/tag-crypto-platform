@@ -8,3 +8,25 @@
 .brand-logo{width:54px;height:54px;display:block;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 14px #a64aff66)}
 .hero-coin-logo{width:clamp(240px,30vw,420px);height:auto;object-fit:contain;filter:drop-shadow(0 0 30px #a64aff99)}
 @media(max-width:680px){.brand-logo{width:44px;height:44px}.hero-coin-logo{width:min(78vw,320px)}}
+
+
+/* Desktop viewport coverage: remove unintended canvas constraints */
+html,body{width:100%;min-width:320px;min-height:100%;}
+body{min-height:100vh;}
+#home,.site-header,.site-footer{width:100%;max-width:none;}
+.section-wrap{width:100%;max-width:none;margin-left:0;margin-right:0;}
+@media(min-width:681px){
+  .site-header{padding-left:clamp(32px,5vw,100px);padding-right:clamp(32px,5vw,100px);}
+  .hero{width:100%;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);padding-left:clamp(40px,7vw,130px);padding-right:clamp(40px,7vw,130px);}
+  .hero-copy{min-width:0;}
+  .hero-art{width:100%;min-width:0;}
+  .intro-section,.roadmap-section,.faq-section,.token-section{padding-left:clamp(40px,7vw,130px);padding-right:clamp(40px,7vw,130px);}
+  .feature-section>.section-wrap{padding-left:clamp(40px,7vw,130px);padding-right:clamp(40px,7vw,130px);}
+  .cta-section{width:calc(100% - clamp(80px,14vw,260px));max-width:none;margin-left:auto;margin-right:auto;}
+}
+@media(min-width:1500px){
+  .hero h1{font-size:clamp(88px,6.2vw,124px);}
+  .hero-lead{max-width:620px;font-size:18px;}
+  .hero-art{min-height:650px;}
+  .feature-card{min-height:300px;padding:34px;}
+}
