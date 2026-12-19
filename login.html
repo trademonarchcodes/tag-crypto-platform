@@ -1,1 +1,90 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css"><style>.password-field{position:relative;display:block}.password-field input{width:100%;padding-right:76px!important}.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;background:transparent;color:#d8b9ff;border-radius:7px;padding:7px;cursor:pointer}.password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.password-toggle:hover{background:#ffffff12}.password-toggle:focus-visible{outline:2px solid #c18bff;outline-offset:2px}.password-toggle [hidden]{display:none}.auth-message{min-height:20px;margin:14px 0 0;color:#c9a7ef;font-size:11px;line-height:1.6}.auth-message.error{color:#ff9caa}.portal-card button:disabled{opacity:.6;cursor:wait}.portal-card label input{min-height:46px}.portal-card .button{width:100%}.portal-card .fine-print{font-size:10px;color:#968ba7;line-height:1.65;margin-top:16px}</style><title>Log in — TAG</title></head><body><main class="portal-shell"><a class="brand" href="index.html"><img class="brand-logo" src="assets/tag-official-logo-download.jpg" alt="TAG official coin logo"><span>TAG<span class="brand-dot">.</span></span></a><section class="portal-card"><div class="section-kicker">MEMBER ACCESS</div><h1>Welcome<br><span class="gradient-text">back.</span></h1><p class="muted">Sign in to your secure TAG member account.</p><form id="tag-login-form"><label>Email address<input name="email" type="email" autocomplete="email" required></label><label>Password<span class="password-field"><input name="password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path data-eye-slash d="m3 3 18 18" hidden/></svg></button></span></label><button class="button" type="submit">Log in ↗</button></form><p class="auth-message" data-auth-message role="status" aria-live="polite"></p><div class="portal-bottom"><a href="forgot-password.html">Forgot password?</a><br><br>New to TAG? <a href="signup.html">Create an account</a></div></section><a class="back-link" href="index.html">← Back to TAG home</a></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="tag-config.js"></script><script src="auth.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="Securely log in to your TAG member account.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    *{box-sizing:border-box}
+    body{min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#542a8055,transparent 48%),#090711;color:#f7f4ff}
+    .login-page{width:100%;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(22px,5vh,48px) 18px 28px}
+    .login-brand{display:flex;align-items:center;gap:11px;margin:0 auto 30px;font:700 24px 'Space Grotesk',sans-serif;letter-spacing:-1px}
+    .login-brand img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 13px #9b5cff66)}
+    .login-card{width:min(100%,460px);margin:auto 0;padding:clamp(25px,6vw,42px);border:1px solid #b47aff38;border-radius:18px;background:linear-gradient(145deg,#1a1429f5,#100d1bf7);box-shadow:0 26px 90px #0009}
+    .login-kicker{font:600 10px 'Space Grotesk',sans-serif;letter-spacing:2px;color:#c5a0ed}
+    .login-card h1{font:700 clamp(38px,8vw,49px)/1.04 'Space Grotesk',sans-serif;letter-spacing:-2px;margin:15px 0 10px}
+    .login-intro{margin:0 0 28px;color:#aaa1ba;font-size:13px;line-height:1.75}
+    .login-form{display:grid;gap:18px}
+    .login-form label{display:grid;gap:8px;color:#e9e2f4;font-size:12px;font-weight:600}
+    .login-input-wrap{position:relative}
+    .login-form input{width:100%;min-width:0;min-height:51px;padding:0 14px;border:1px solid #ffffff24;border-radius:9px;background:#090711;color:#fff;font:500 14px 'DM Sans',sans-serif;outline:none}
+    .login-form input:focus{border-color:#b47aff;box-shadow:0 0 0 3px #a66aff20}
+    .login-form input::placeholder{color:#70677f}
+    .login-input-wrap.password input{padding-right:58px}
+    .password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#d8b9ff;cursor:pointer}
+    .password-toggle:hover{background:#ffffff0d}
+    .password-toggle:focus-visible{outline:2px solid #c18bff;outline-offset:2px}
+    .password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .password-toggle [hidden]{display:none}
+    .login-submit{width:100%;min-height:52px;margin-top:4px;border:0;cursor:pointer;font-size:14px}
+    .login-submit:disabled{opacity:.65;cursor:wait;transform:none}
+    .auth-message{min-height:22px;margin:14px 0 0;color:#d7b5ff;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+    .auth-message.error{color:#ff9eaa}
+    .login-links{margin-top:22px;padding-top:20px;border-top:1px solid #ffffff17;text-align:center;color:#aaa1ba;font-size:12px;line-height:2}
+    .login-links a{color:#d2a8ff;font-weight:700}
+    .login-links a:hover{color:#fff}
+    .login-security{margin:18px 0 0;color:#827991;font-size:10px;line-height:1.7;text-align:center}
+    .login-home{margin:23px auto 0;color:#a79bb8;font-size:11px}
+    .login-home:hover{color:#fff}
+    @media(max-width:480px){.login-page{padding-top:20px}.login-brand{margin-bottom:18px}.login-card{margin:auto 0}.login-brand img{width:46px;height:46px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+  </style>
+  <title>Log in — TAG</title>
+</head>
+<body>
+  <main class="login-page">
+    <a class="login-brand" href="index.html" aria-label="TAG home">
+      <img src="assets/tag-official-logo-download.jpg" alt="TAG official logo">
+      <span>TAG<span class="brand-dot">.</span></span>
+    </a>
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="login-kicker">SECURE MEMBER ACCESS</div>
+      <h1 id="login-title">Welcome <span class="gradient-text">back.</span></h1>
+      <p class="login-intro">Log in to your TAG account to view your member dashboard and account activity.</p>
+      <form class="login-form" id="tag-login-form">
+        <label for="login-email">Email address
+          <input id="login-email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
+        </label>
+        <label for="login-password">Password
+          <span class="login-input-wrap password">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path data-eye-slash d="m3 3 18 18"/>
+              </svg>
+            </button>
+          </span>
+        </label>
+        <button class="button login-submit" type="submit">Log in <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="auth-message" data-auth-message role="status" aria-live="polite"></p>
+      <div class="login-links">
+        <a href="forgot-password.html">Forgot your password?</a>
+        <div>Don't have a TAG account? <a href="signup.html">Create account</a></div>
+      </div>
+      <p class="login-security">Your password is handled by TAG's secure authentication service. Never share your password or wallet recovery phrase.</p>
+    </section>
+    <a class="login-home" href="index.html">← Back to TAG home</a>
+  </main>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="tag-config.js"></script>
+  <script defer src="auth.js"></script>
+</body>
+</html>
