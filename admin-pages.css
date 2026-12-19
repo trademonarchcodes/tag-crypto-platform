@@ -47,3 +47,44 @@
 .admin-refresh:active,.admin-signout:active,.admin-actions button:active{transform:translateY(2px);box-shadow:0 1px 0 #090711}
 .admin-refresh:focus-visible,.admin-signout:focus-visible,.admin-actions button:focus-visible{outline:3px solid #e4c5ff;outline-offset:3px}
 @media(max-width:650px){.admin-refresh,.admin-signout{min-height:42px;padding:10px 13px}.admin-actions button{min-height:36px}}
+
+
+/* Coordinated admin dashboard layout and mobile dock */
+.admin-layout{grid-template-columns:250px minmax(0,1fr);width:100%;max-width:none}
+.admin-layout .dash-main{width:100%;max-width:none;min-width:0;margin:0;padding:clamp(24px,3.5vw,48px) clamp(18px,3vw,44px) 105px}
+.admin-layout .dash-sidebar{width:250px}
+.admin-layout .brand-logo,.member-header .brand-logo{width:54px;height:54px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #d6b16c;padding:2px;background:#171126;box-shadow:0 0 0 3px #a66cff25,0 0 22px #a66cff35}
+.admin-layout .brand{gap:12px}
+.admin-layout .admin-section{width:100%;min-width:0}
+.admin-layout .admin-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.admin-layout .admin-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #ffffff12;border-radius:10px}
+.admin-layout .admin-table{min-width:900px}
+.admin-bottom-nav{display:none}
+@media(max-width:900px){.admin-layout{grid-template-columns:205px minmax(0,1fr)}.admin-layout .dash-sidebar{width:205px}.admin-layout .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ html,body{width:100%;min-width:320px;overflow-x:hidden}
+ .admin-layout{display:block;width:100%;min-height:100vh}
+ .admin-layout .dash-sidebar{display:none}
+ .admin-layout .dash-main{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:22px 16px calc(112px + env(safe-area-inset-bottom))}
+ .admin-layout .admin-top{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:19px}
+ .admin-layout .admin-top h1{font-size:30px;letter-spacing:-1px}
+ .admin-layout .admin-session{width:100%;justify-content:space-between;gap:10px}
+ .admin-layout .admin-warning{width:100%;margin-bottom:20px;padding:15px}
+ .admin-layout .admin-section{width:100%;min-width:0;margin-bottom:16px;scroll-margin-top:15px}
+ .admin-layout .admin-section-heading{width:100%;align-items:center}
+ .admin-layout .admin-metrics{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .admin-layout .metric-card{min-width:0;padding:14px}
+ .admin-layout .metric-card strong{font-size:25px}
+ .admin-layout .dash-panel{width:100%;min-width:0;padding:16px}
+ .admin-layout .admin-tools{display:grid;grid-template-columns:1fr;width:100%}
+ .admin-layout .admin-search-label,.admin-layout .admin-search,.admin-layout .admin-filter{width:100%;min-width:0}
+ .admin-layout .admin-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+ .admin-layout .admin-token-grid{grid-template-columns:1fr}
+ .admin-layout .dash-footer{padding-bottom:10px}
+ .admin-bottom-nav{position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#191229f5,#0b0812f7);border-top:1px solid #bd8aff48;box-shadow:0 -12px 35px #0008;backdrop-filter:blur(18px)}
+ .admin-bottom-nav a{min-width:0;min-height:57px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:11px;color:#a99bbd;text-decoration:none;font:700 9px var(--font);letter-spacing:.2px}
+ .admin-bottom-nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #a66cff33)}
+ .admin-bottom-nav a.active,.admin-bottom-nav a:focus-visible{color:#f0d9ff;background:linear-gradient(145deg,#a65cff30,#5c2c9630);outline:1px solid #bd8aff55}
+ .admin-bottom-nav a.active svg{stroke:#e1b9ff;filter:drop-shadow(0 0 7px #b36cffaa)}
+}
+@media(min-width:651px){.admin-bottom-nav{display:none}}
