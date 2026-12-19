@@ -1,1 +1,75 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css"><style>.password-field{position:relative;display:block}.password-field input{width:100%;padding-right:76px!important}.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;background:transparent;color:#d8b9ff;border-radius:7px;padding:7px;cursor:pointer}.password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.password-toggle:hover{background:#ffffff12}.password-toggle:focus-visible{outline:2px solid #c18bff;outline-offset:2px}.password-toggle [hidden]{display:none}.auth-message{min-height:20px;margin:14px 0 0;color:#c9a7ef;font-size:11px;line-height:1.6}.auth-message.error{color:#ff9caa}.portal-card button:disabled{opacity:.6;cursor:wait}.portal-card label input{min-height:46px}.portal-card .button{width:100%}.portal-card .fine-print{font-size:10px;color:#968ba7;line-height:1.65;margin-top:16px}</style><title>Create account — TAG</title></head><body><main class="portal-shell"><a class="brand" href="index.html"><img class="brand-logo" src="assets/tag-official-logo-download.jpg" alt="TAG official coin logo"><span>TAG<span class="brand-dot">.</span></span></a><section class="portal-card"><div class="section-kicker">JOIN THE JOURNEY</div><h1>Create your<br><span class="gradient-text">account.</span></h1><p class="muted">Register to access your private TAG member dashboard.</p><form id="tag-signup-form"><label>Full name<input name="full_name" type="text" autocomplete="name" minlength="2" maxlength="100" required></label><label>Email address<input name="email" type="email" autocomplete="email" required></label><label>Create password<span class="password-field"><input name="password" type="password" autocomplete="new-password" minlength="8" required><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path data-eye-slash d="m3 3 18 18" hidden/></svg></button></span></label><button class="button" type="submit">Create account ↗</button></form><p class="auth-message" data-auth-message role="status" aria-live="polite"></p><p class="fine-print">Email confirmation may be required. Never share your password, seed phrase or wallet private key.</p><div class="portal-bottom">Already a member? <a href="login.html">Log in</a></div></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="tag-config.js"></script><script src="auth.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="Create your secure TAG member account.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="portal.css">
+  <title>Create account — TAG</title>
+  <style>
+    .signup-card{width:min(100% - 32px,470px);margin:28px auto 44px;padding:clamp(25px,5vw,42px);border:1px solid #b47aff35;border-radius:18px;background:linear-gradient(145deg,#171226f5,#100d1bf7);box-shadow:0 24px 80px #0008}
+    .signup-card h1{font:700 clamp(38px,8vw,52px)/1.04 'Space Grotesk',sans-serif;letter-spacing:-2px;margin:13px 0}
+    .signup-intro{color:#aaa1ba;font-size:13px;line-height:1.75;margin:0 0 25px}
+    .signup-form{display:grid;gap:17px}
+    .signup-form label{display:grid;gap:8px;color:#e9e2f4;font-size:12px;font-weight:600}
+    .signup-form input{width:100%;min-width:0;min-height:49px;padding:0 14px;border:1px solid #ffffff20;border-radius:9px;background:#090711;color:#fff;font:500 14px 'DM Sans',sans-serif;outline:none}
+    .signup-form input:focus{border-color:#b47aff;box-shadow:0 0 0 3px #a66aff20}
+    .signup-form input::placeholder{color:#70677f}
+    .password-wrap{position:relative}
+    .password-wrap input{padding-right:58px}
+    .password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#d8b9ff;cursor:pointer}
+    .password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .password-toggle:focus-visible{outline:2px solid #c18bff}
+    .signup-submit{width:100%;min-height:51px;border:0;cursor:pointer;font-size:14px}
+    .signup-submit:disabled{opacity:.65;cursor:wait;transform:none}
+    .signup-status{min-height:24px;margin:3px 0 0;color:#d7b5ff;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+    .signup-status.error{color:#ff9eaa}
+    .signup-status.success{color:#a9e7c1}
+    .signup-footnote{color:#8e849f;font-size:10px;line-height:1.7;margin:12px 0 0}
+    .signup-links{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff14;text-align:center;color:#aaa1ba;font-size:12px;line-height:1.9}
+    .signup-links a{color:#d2a8ff;font-weight:700}
+    .signup-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px auto 0;font:700 22px 'Space Grotesk',sans-serif}
+    .signup-brand img{width:48px;height:48px;object-fit:contain}
+    .signup-back{display:block;text-align:center;color:#9c91ae;font-size:11px;margin:0 auto 30px}
+    .signup-back:hover,.signup-links a:hover{color:#fff}
+    @media(max-width:480px){.signup-card{margin-top:18px}.signup-brand{margin-top:16px}}
+  </style>
+</head>
+<body>
+  <a class="signup-brand" href="index.html"><img src="assets/tag-official-logo-download.jpg" alt="TAG official logo"><span>TAG<span class="brand-dot">.</span></span></a>
+  <main class="signup-card">
+    <div class="section-kicker">JOIN THE JOURNEY</div>
+    <h1>Create your<br><span class="gradient-text">account.</span></h1>
+    <p class="signup-intro">Create a secure account to access your private TAG member dashboard.</p>
+    <form class="signup-form" id="tag-signup-form" novalidate>
+      <label for="signup-name">Full name
+        <input id="signup-name" name="full_name" type="text" autocomplete="name" minlength="2" maxlength="100" placeholder="Your full name" required>
+      </label>
+      <label for="signup-email">Email address
+        <input id="signup-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+      </label>
+      <label for="signup-password">Create password
+        <span class="password-wrap">
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+          <button class="password-toggle" type="button" id="signup-password-toggle" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="signup-eye-slash" d="m3 3 18 18" /></svg>
+          </button>
+        </span>
+      </label>
+      <button class="button signup-submit" id="signup-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
+      <p class="signup-status" id="signup-status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="signup-footnote">Email confirmation may be required before you can log in. Never share your password, seed phrase, or wallet private key.</p>
+    <div class="signup-links">Already have an account? <a href="login.html">Log in</a></div>
+  </main>
+  <a class="signup-back" href="index.html">← Back to TAG home</a>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="tag-config.js"></script>
+  <script defer src="signup.js"></script>
+</body>
+</html>
