@@ -76,3 +76,8 @@
 .member-login-link{color:#d6c8e6;font-size:11px;font-weight:700}
 .member-login-link:hover{color:#fff}
 @media(max-width:650px){.member-auth-links{gap:9px}.member-auth-links .button{font-size:9px;padding:10px 11px}.member-login-link{font-size:10px}}
+
+
+/* TAG dashboard identity: circular official logo */
+.brand-logo{width:54px;height:54px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #d6b16c;padding:2px;background:#171126;box-shadow:0 0 0 3px #a66cff22,0 0 20px #a66cff30;flex:0 0 auto}
+.member-header .brand-logo{width:48px;height:48px}
