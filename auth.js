@@ -1,72 +1,155 @@
-(()=> {
-const formValue=(form,name)=>form.elements.namedItem(name)?.value?.trim?.() ?? form.elements.namedItem(name)?.value ?? '';
-const msg=(s,bad=false)=>{const el=document.querySelector('[data-auth-message]');if(el){el.textContent=s;el.classList.toggle('error',bad)}};
-document.querySelectorAll('[data-password-toggle]').forEach(t=>t.addEventListener('click',()=>{
- const input=t.closest('.password-field')?.querySelector('input');if(!input)return;
- const reveal=input.type==='password';input.type=reveal?'text':'password';
- const slash=t.querySelector('[data-eye-slash]');if(slash)slash.hidden=reveal;
- t.setAttribute('aria-label',reveal?'Hide password':'Show password');t.setAttribute('aria-pressed',String(reveal));
-}));
-const TAG_SITE_URL='https://tagfuturecoin.pages.dev/';
-const redirect=page=>new URL(page,TAG_SITE_URL).href;
-const ready=()=>Boolean(window.supabase?.createClient&&window.TAG_SUPABASE_URL&&window.TAG_SUPABASE_PUBLISHABLE_KEY);
-let db=null;
-if(ready()){db=window.supabase.createClient(window.TAG_SUPABASE_URL,window.TAG_SUPABASE_PUBLISHABLE_KEY);window.tagSupabase=db}
-async function go(user){
- const {data,error}=await db.from('user_roles').select('role').eq('user_id',user.id);
- if(error)throw error;
- location.replace(data?.some(x=>x.role==='admin')?'admin.html':'member.html');
-}
-let f=document.querySelector('#tag-signup-form');
-if(f)f.addEventListener('submit',async e=>{
- e.preventDefault();
- const b=f.querySelector('button[type="submit"]');
- if(b){b.disabled=true;b.textContent='Creating account…';b.setAttribute('aria-busy','true')}
- msg('Creating your secure TAG account…');
- try{
-  if(!db)throw new Error('The signup service did not load. Check your internet connection, then refresh and try again.');
-  const fullName=formValue(f,'full_name');
-  const email=formValue(f,'email');
-  const password=formValue(f,'password');
-  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:redirect('member.html')}});
-  if(error)throw error;
-  if(data.session){
-   msg('Account created successfully. Opening your dashboard…');
-   if(b)b.textContent='Account created';
-   await go(data.user);
-  }else{
-   msg('Account created successfully. Check your email and confirm your address before logging in.');
-   if(b){b.textContent='Account created';b.disabled=true;b.removeAttribute('aria-busy')}
+(() => {
+  'use strict';
+  const SITE_URL = 'https://tagfuturecoin.pages.dev/';
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const setStatus = (message, type='') => {
+    const el = $('[data-auth-message]') || $('#signup-status');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.toggle('error', type === 'error');
+    el.classList.toggle('success', type === 'success');
+  };
+  const value = (form, name) => String(form.elements.namedItem(name)?.value || '').trim();
+  const setBusy = (button, busy, label) => {
+    if (!button) return;
+    button.disabled = busy;
+    button.setAttribute('aria-busy', String(busy));
+    if (label) button.textContent = label;
+  };
+  document.querySelectorAll('button.password-toggle, [data-password-toggle], #signup-password-toggle').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = button.closest('label')?.querySelector('input[type="password"], input[type="text"]');
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      const slash = button.querySelector('[data-eye-slash], #signup-eye-slash');
+      if (slash) slash.style.display = show ? 'none' : '';
+      button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      button.setAttribute('aria-pressed', String(show));
+    });
+  });
+
+  let db = null;
+  try {
+    if (!window.supabase?.createClient) throw new Error('Secure sign-in library did not load. Check your connection and refresh.');
+    if (!window.TAG_SUPABASE_URL || !window.TAG_SUPABASE_PUBLISHABLE_KEY) throw new Error('Account service configuration is missing.');
+    db = window.supabase.createClient(window.TAG_SUPABASE_URL, window.TAG_SUPABASE_PUBLISHABLE_KEY);
+    window.tagSupabase = db;
+  } catch (error) {
+    console.error('[TAG] Supabase setup:', error);
+    if ($('#tag-login-form') || $('#tag-signup-form') || $('#tag-reset-form') || $('#tag-new-password-form')) setStatus(error.message, 'error');
   }
- }catch(x){
-  msg(x?.message||'We could not create your account. Please try again.',true);
-  if(b){b.disabled=false;b.textContent='Create account ↗';b.removeAttribute('aria-busy')}
- }
-});
-f=document.querySelector('#tag-login-form');
-if(f)f.addEventListener('submit',async e=>{
- e.preventDefault();const b=f.querySelector('button[type="submit"]');
- if(b){b.disabled=true;b.textContent='Logging in…'}
- msg('Signing in…');
- try{
-  if(!db)throw new Error('The login service did not load. Check your internet connection and refresh.');
-  const {data,error}=await db.auth.signInWithPassword({email:formValue(f,'email'),password:formValue(f,'password')});
-  if(error)throw error;await go(data.user);
- }catch(x){msg(x?.message||'Login failed. Please try again.',true);if(b){b.disabled=false;b.textContent='Log in ↗'}}
-});
-f=document.querySelector('#tag-reset-form');
-if(f)f.addEventListener('submit',async e=>{
- e.preventDefault();
- try{if(!db)throw new Error('The password reset service did not load. Refresh and try again.');const {error}=await db.auth.resetPasswordForEmail(formValue(f,'email'),{redirectTo:redirect('reset-password.html')});if(error)throw error;msg('If an account exists, a reset email has been sent.')}
- catch(x){msg(x?.message||'Password reset failed.',true)}
-});
-f=document.querySelector('#tag-new-password-form');
-if(f)f.addEventListener('submit',async e=>{
- e.preventDefault();
- try{if(!db)throw new Error('The password service did not load. Refresh and try again.');const {error}=await db.auth.updateUser({password:formValue(f,'password')});if(error)throw error;msg('Password updated.');setTimeout(()=>location.replace('member.html'),900)}
- catch(x){msg(x?.message||'Password update failed.',true)}
-});
-const out=document.querySelector('[data-tag-signout]');
-if(out&&db)out.addEventListener('click',async()=>{await db.auth.signOut();location.replace('login.html')});
-if(!db&&!document.querySelector('#tag-signup-form'))msg('The secure account service could not load. Check your connection and refresh.',true);
+
+  async function destinationFor(user) {
+    const { data, error } = await db.from('user_roles').select('role').eq('user_id', user.id);
+    if (error) throw new Error('Your account is signed in, but permissions could not be checked. Please contact TAG support.');
+    return data?.some(row => row.role === 'admin') ? 'admin.html' : 'member.html';
+  }
+
+  const signup = $('#tag-signup-form');
+  if (signup) signup.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!signup.reportValidity()) return;
+    const button = signup.querySelector('button[type="submit"]');
+    const fullName = value(signup, 'full_name');
+    const email = value(signup, 'email').toLowerCase();
+    const password = value(signup, 'password');
+    if (fullName.length < 2) return setStatus('Please enter your full name.', 'error');
+    if (password.length < 8) return setStatus('Password must be at least 8 characters.', 'error');
+    if (!db) return setStatus('Account service is unavailable. Refresh the page and try again.', 'error');
+    setBusy(button, true, 'Creating account…');
+    setStatus('Creating your secure TAG account…');
+    try {
+      const { data, error } = await db.auth.signUp({
+        email, password,
+        options: { data: { full_name: fullName }, emailRedirectTo: new URL('member.html', SITE_URL).href }
+      });
+      if (error) throw error;
+      if (data.session && data.user) {
+        setStatus('Account created. Opening your dashboard…', 'success');
+        const page = await destinationFor(data.user);
+        window.location.assign(new URL(page, SITE_URL).href);
+      } else {
+        const success = new URL('signup-success.html', SITE_URL);
+        success.searchParams.set('email', email);
+        window.location.assign(success.href);
+      }
+    } catch (error) {
+      const message = /already registered|already exists|user already/i.test(error.message || '')
+        ? 'An account with this email may already exist. Log in or use Forgot password.'
+        : (error.message || 'We could not create your account. Please try again.');
+      setStatus(message, 'error');
+      setBusy(button, false, 'Create account ↗');
+    }
+  });
+
+  const login = $('#tag-login-form');
+  if (login) login.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!login.reportValidity()) return;
+    const button = login.querySelector('button[type="submit"]');
+    if (!db) return setStatus('Login service is unavailable. Refresh the page and try again.', 'error');
+    setBusy(button, true, 'Signing in…');
+    setStatus('Checking your account…');
+    try {
+      const { data, error } = await db.auth.signInWithPassword({ email: value(login, 'email').toLowerCase(), password: value(login, 'password') });
+      if (error) throw error;
+      const page = await destinationFor(data.user);
+      window.location.assign(new URL(page, SITE_URL).href);
+    } catch (error) {
+      setStatus(error.message || 'Login failed. Check your details and try again.', 'error');
+      setBusy(button, false, 'Log in ↗');
+    }
+  });
+
+  const reset = $('#tag-reset-form');
+  if (reset) reset.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!reset.reportValidity()) return;
+    const button = reset.querySelector('button[type="submit"]');
+    if (!db) return setStatus('Password recovery is unavailable. Refresh and try again.', 'error');
+    setBusy(button, true, 'Sending…');
+    try {
+      const { error } = await db.auth.resetPasswordForEmail(value(reset, 'email').toLowerCase(), { redirectTo: new URL('reset-password.html', SITE_URL).href });
+      if (error) throw error;
+      setStatus('If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.', 'success');
+      setBusy(button, false, 'Send reset link ↗');
+    } catch (error) {
+      setStatus(error.message || 'Could not send the reset email.', 'error');
+      setBusy(button, false, 'Try again ↗');
+    }
+  });
+
+  const newPassword = $('#tag-new-password-form');
+  if (newPassword) newPassword.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!newPassword.reportValidity()) return;
+    const button = newPassword.querySelector('button[type="submit"]');
+    if (!db) return setStatus('Password service is unavailable. Refresh and try again.', 'error');
+    const password = value(newPassword, 'password');
+    if (password.length < 8) return setStatus('Password must be at least 8 characters.', 'error');
+    setBusy(button, true, 'Updating…');
+    try {
+      const { error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+      setStatus('Your password has been updated. You can now log in.', 'success');
+      setTimeout(() => window.location.assign(new URL('login.html', SITE_URL).href), 1200);
+    } catch (error) {
+      setStatus(error.message || 'Could not update your password.', 'error');
+      setBusy(button, false, 'Update password ↗');
+    }
+  });
+
+  document.querySelectorAll('[data-tag-signout]').forEach(button => button.addEventListener('click', async () => {
+    if (!db) return setStatus('Sign-out service is unavailable. Refresh and try again.', 'error');
+    button.disabled = true;
+    try {
+      const { error } = await db.auth.signOut();
+      if (error) throw error;
+      window.location.replace(new URL('login.html', SITE_URL).href);
+    } catch (error) {
+      button.disabled = false;
+      setStatus(error.message || 'Could not sign out. Please try again.', 'error');
+    }
+  }));
 })();
