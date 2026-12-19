@@ -48,3 +48,25 @@ body{min-height:100vh;}
 .countdown-unit span{display:block;margin-top:7px;color:#a99dbd;font:600 8px var(--font);letter-spacing:1.1px}
 .countdown-note{margin:12px 0 0;color:#9288a3;font-size:10px;line-height:1.6}
 @media(max-width:680px){.launch-countdown{margin-top:24px;padding:17px 14px 15px}.launch-countdown h2{font-size:18px}.countdown-grid{gap:6px}.countdown-unit{padding:10px 3px 8px}.countdown-unit strong{font-size:clamp(21px,7vw,29px)}.countdown-unit span{font-size:7px;letter-spacing:.8px}.countdown-note{font-size:9px}}
+
+
+/* Mobile hero spacing: bring the first content closer to the header and keep the artwork compact. */
+@media(max-width:680px){
+  .hero{
+    padding-top:24px;
+    padding-bottom:48px;
+  }
+  .hero-art{
+    height:280px;
+    margin-top:8px;
+  }
+  .hero-coin-logo{
+    width:min(70vw,260px);
+  }
+  .hero-note{
+    margin-top:26px;
+  }
+  .launch-countdown{
+    margin-top:18px;
+  }
+}
