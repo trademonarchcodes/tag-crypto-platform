@@ -23,7 +23,7 @@
     toggle.setAttribute('aria-pressed', String(show));
   });
 
-  const TAG_SITE_URL = 'https://trademonarchcodes.github.io/tag-crypto-platform/';
+  const TAG_SITE_URL = 'https://tagfuturecoin.pages.dev/';
 
   let client;
   const getClient = () => {
