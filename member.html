@@ -1,1 +1,104 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711"><title>Member space — TAG</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="dashboard.css"></head><body><div class="dash-layout"><aside class="dash-sidebar"><a class="brand" href="index.html"><img class="brand-logo" src="assets/tag-official-logo-download.jpg" alt="TAG official coin logo"><span>TAG<span class="brand-dot">.</span></span></a><div class="side-label">MEMBER SPACE</div><a class="side-link active" href="member.html">◫ &nbsp; Overview</a><a class="side-link" href="#wallet">◈ &nbsp; Wallet</a><a class="side-link" href="#staking">✧ &nbsp; Staking</a><a class="side-link" href="#activity">↗ &nbsp; Activity</a><a class="side-link" href="#profile">◎ &nbsp; Profile</a><div class="side-bottom"><a href="index.html">← Back to website</a><span>TAG MEMBER PORTAL</span></div></aside><main class="dash-main"><header class="dash-top"><div><span class="section-kicker">MEMBER OVERVIEW</span><h1>Your TAG space.</h1></div><a class="button button-small" href="index.html">Visit TAG ↗</a></header><div class="notice-banner"><span>✦</span><div><strong>Welcome to the TAG member area</strong><p>This dashboard is a preview. Secure sign-in and live account data will be connected before member access opens.</p></div><span class="status-pill">PRE-LAUNCH</span></div><section class="metric-grid"><article class="metric-card"><span>Verified TAG balance</span><strong>—</strong><small>Available after token distribution</small></article><article class="metric-card"><span>TAG staked</span><strong>—</strong><small>Staking not yet active</small></article><article class="metric-card"><span>Pending allocation</span><strong>—</strong><small>Requires verified purchase records</small></article></section><section class="dash-grid"><article class="dash-panel" id="wallet"><div class="panel-head"><div><span class="section-kicker">01 / WALLET</span><h2>Wallet connection</h2></div><span class="pending-tag">NOT CONNECTED</span></div><p class="muted">Connect a supported Solana wallet when the verified wallet integration is ready. Never share your recovery phrase or private key.</p><button class="button button-ghost" type="button" disabled>Wallet connection coming soon</button></article><article class="dash-panel" id="staking"><div class="panel-head"><div><span class="section-kicker">02 / STAKING</span><h2>Your staking plans</h2></div><span class="pending-tag">NOT ACTIVE</span></div><div class="plan-row"><span>12-month plan</span><strong>Not available yet</strong></div><div class="plan-row"><span>24-month plan</span><strong>Not available yet</strong></div><p class="muted">Rates and staking terms will be published after reward funding and security review.</p></article></section><section class="dash-panel activity-panel" id="activity"><div class="panel-head"><div><span class="section-kicker">03 / ACTIVITY</span><h2>Recent activity</h2></div></div><div class="empty-state"><span>◷</span><strong>No activity to display</strong><p>Verified transactions will appear here when member services are active.</p></div></section><section class="dash-panel profile-panel" id="profile"><div class="panel-head"><div><span class="section-kicker">04 / PROFILE</span><h2>Account profile</h2></div></div><p class="muted">Your private profile and security settings will be available after authentication is configured.</p><a class="text-link" href="login.html">Member sign-in setup ↗</a></section><footer class="dash-footer">© 2026 TAG · Digital assets involve risk. <a href="index.html">Back to TAG</a></footer></main></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="Your TAG member dashboard. Review purchase records, token release information and account activity.">
+  <title>Member Dashboard — TAG</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <a class="brand" href="index.html"><img class="brand-logo" src="assets/tag-official-logo-download.jpg" alt="TAG official logo"><span>TAG<span class="brand-dot">.</span></span></a>
+    <div class="side-label">MEMBER SPACE</div>
+    <nav class="member-nav" aria-label="Member dashboard">
+      <a class="side-link active" href="#overview">◫ &nbsp; Overview</a>
+      <a class="side-link" href="#buy-tag">◈ &nbsp; Buy TAG</a>
+      <a class="side-link" href="#wallet">⌁ &nbsp; Wallet</a>
+      <a class="side-link" href="#staking">✧ &nbsp; Staking</a>
+      <a class="side-link" href="#activity">↗ &nbsp; Activity</a>
+      <a class="side-link" href="#profile">◎ &nbsp; Profile</a>
+    </nav>
+    <div class="side-bottom"><a href="index.html">← Back to website</a><span>TAG MEMBER PORTAL · PRE-LAUNCH</span></div>
+  </aside>
+
+  <main class="dash-main member-main">
+    <header class="dash-top">
+      <div><span class="section-kicker">YOUR TAG ACCOUNT</span><h1>Member dashboard.</h1><p class="dashboard-intro">Your purchase records, token allocation and account activity in one place.</p></div>
+      <a class="button button-small" href="index.html">Visit TAG ↗</a>
+    </header>
+
+    <section class="member-release" id="overview" aria-labelledby="release-title">
+      <div class="release-copy">
+        <span class="release-kicker"><i></i> PLANNED TOKEN RELEASE</span>
+        <h2 id="release-title">5 January 2027</h2>
+        <p>This is the currently planned TAG token release date. Token allocations will only be reflected after the project confirms the release and verifies the relevant purchase records.</p>
+      </div>
+      <div class="release-mark" aria-hidden="true">TAG<span>✦</span></div>
+    </section>
+
+    <div class="member-notice">
+      <span class="notice-symbol">ⓘ</span>
+      <div><strong>Pre-launch account preview</strong><p>Member sign-in, live balances, payment processing and transaction verification are not connected yet. No payment should be sent until official payment instructions are published here.</p></div>
+      <span class="status-pill">PRE-LAUNCH</span>
+    </div>
+
+    <section class="metric-grid member-metrics" aria-label="Account summary">
+      <article class="metric-card"><span>Total amount deposited</span><strong>—</strong><small>No verified deposits recorded</small></article>
+      <article class="metric-card"><span>TAG purchased</span><strong>—</strong><small>Calculated after purchase verification</small></article>
+      <article class="metric-card"><span>Purchases pending</span><strong>—</strong><small>Awaiting verified records</small></article>
+      <article class="metric-card"><span>TAG staked</span><strong>—</strong><small>Staking is not open</small></article>
+    </section>
+
+    <section class="dash-grid member-action-grid">
+      <article class="dash-panel" id="buy-tag">
+        <div class="panel-head"><div><span class="section-kicker">01 / PURCHASE</span><h2>Buy TAG</h2></div><span class="pending-tag">NOT OPEN</span></div>
+        <p class="muted">When purchases open, the dashboard will provide the official TAG project payment details and supported payment options. You will be able to record a transfer or connect a supported Solana wallet where available.</p>
+        <div class="payment-option"><span class="payment-icon">↗</span><div><strong>Crypto wallet transfer</strong><small>Official project wallet details will be published here.</small></div><span class="option-state">COMING SOON</span></div>
+        <div class="payment-option"><span class="payment-icon">◈</span><div><strong>Connect wallet & pay</strong><small>Wallet connection and on-chain verification are not active.</small></div><span class="option-state">COMING SOON</span></div>
+        <button class="button button-ghost member-disabled" type="button" disabled>Purchases are not open yet</button>
+        <p class="payment-disclosure">Payments, when enabled, will go to the clearly identified official TAG project wallet. A submitted payment will remain pending until an administrator verifies it. Never share your seed phrase or private key.</p>
+      </article>
+
+      <article class="dash-panel" id="wallet">
+        <div class="panel-head"><div><span class="section-kicker">02 / WALLET</span><h2>Wallet & records</h2></div><span class="pending-tag">NOT CONNECTED</span></div>
+        <div class="wallet-empty"><span>◈</span><strong>Your wallet activity will appear here</strong><p>Once secure wallet integration is available, you can review linked wallet details and verified transaction references here.</p></div>
+        <div class="plan-row"><span>Connected wallet</span><strong>Not connected</strong></div>
+        <div class="plan-row"><span>Network</span><strong>Solana · planned</strong></div>
+      </article>
+    </section>
+
+    <section class="dash-panel staking-panel" id="staking">
+      <div class="panel-head"><div><span class="section-kicker">03 / STAKING</span><h2>Stake your TAG</h2></div><span class="pending-tag">COMING SOON</span></div>
+      <div class="staking-content">
+        <div><p class="muted">After your TAG allocation is verified and the staking feature is officially launched, eligible tokens can be staked from this area. No lock duration, reward rate or profit is being promised at this stage.</p><div class="staking-points"><span>• No duration announced</span><span>• Rewards not announced</span><span>• Staking program not active</span></div></div>
+        <button class="button member-disabled" type="button" disabled>Staking not yet available</button>
+      </div>
+    </section>
+
+    <section class="dash-panel activity-panel" id="activity">
+      <div class="panel-head"><div><span class="section-kicker">04 / ACTIVITY</span><h2>Purchase history</h2></div><span class="pending-tag">NO RECORDS</span></div>
+      <div class="activity-table-wrap">
+        <table class="member-activity">
+          <thead><tr><th>Purchase</th><th>Amount</th><th>TAG allocation</th><th>Status</th></tr></thead>
+          <tbody><tr><td colspan="4"><div class="empty-state"><span>◷</span><strong>No purchase records yet</strong><p>Verified submissions will appear here with their transaction reference and approval status.</p></div></td></tr></tbody>
+        </table>
+      </div>
+      <div class="status-guide"><span><i class="status-dot pending"></i> Pending — awaiting administrator verification</span><span><i class="status-dot approved"></i> Approved — purchase verified</span><span><i class="status-dot rejected"></i> Rejected — review outcome provided</span></div>
+    </section>
+
+    <section class="dash-panel profile-panel" id="profile">
+      <div class="panel-head"><div><span class="section-kicker">05 / PROFILE</span><h2>Account profile</h2></div><span class="pending-tag">NOT CONNECTED</span></div>
+      <p class="muted">Your private profile, sign-in and security settings will be available after secure authentication is configured.</p>
+      <a class="text-link" href="login.html">Member sign-in ↗</a>
+    </section>
+
+    <footer class="dash-footer">© 2026 TAG · Digital assets involve risk. <a href="index.html">Back to TAG</a><span class="devlyon-credit">Designed &amp; Developed by Devlyon.</span></footer>
+  </main>
+</div>
+</body>
+</html>
