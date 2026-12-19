@@ -4,8 +4,8 @@ const menuButton=document.querySelector('.menu-toggle');const nav=document.query
 (()=>{
   const countdown=document.querySelector('.launch-countdown');
   if(!countdown)return;
-  // The target is midnight at the start of 25 December 2026 in West Africa Time (UTC+1).
-  const launchTime=new Date('2026-12-25T00:00:00+01:00').getTime();
+  // The target is midnight at the start of 5 January 2027 in West Africa Time (UTC+1).
+  const launchTime=new Date('2027-01-05T00:00:00+01:00').getTime();
   const parts={
     days:countdown.querySelector('[data-countdown-days]'),
     hours:countdown.querySelector('[data-countdown-hours]'),
@@ -20,6 +20,7 @@ const menuButton=document.querySelector('.menu-toggle');const nav=document.query
     if(remaining<=0){
       Object.values(parts).forEach(part=>{if(part)part.textContent='00';});
       if(note)note.textContent='The planned date has arrived. Please check official TAG channels for confirmed launch information.';
+      if(note)note.textContent='The planned date has arrived. The countdown remains displayed; check official TAG channels for confirmed launch information.';
       if(intervalId)window.clearInterval(intervalId);
       return;
     }
