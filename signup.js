@@ -23,6 +23,8 @@
     toggle.setAttribute('aria-pressed', String(show));
   });
 
+  const TAG_SITE_URL = 'https://trademonarchcodes.github.io/tag-crypto-platform/';
+
   let client;
   const getClient = () => {
     if (client) return client;
@@ -65,7 +67,7 @@
 
     try {
       const supabase = getClient();
-      const emailRedirectTo = new URL('member.html', document.baseURI).href;
+      const emailRedirectTo = new URL('member.html', TAG_SITE_URL).href;
       const { data, error } = await supabase.auth.signUp({
         email,
         password: newPassword,
@@ -84,7 +86,7 @@
         return;
       }
 
-      const successUrl = new URL('signup-success.html', document.baseURI);
+      const successUrl = new URL('signup-success.html', TAG_SITE_URL);
       successUrl.searchParams.set('email', email);
       window.location.replace(successUrl.href);
       return;
