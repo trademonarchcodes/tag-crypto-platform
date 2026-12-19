@@ -70,3 +70,9 @@
  .member-nav .side-link{display:block;flex:0 0 auto;white-space:nowrap;padding:9px 10px;margin:0;font-size:10px}
  .dash-sidebar .side-bottom{display:none}
 }
+
+/* Member account entry links */
+.member-auth-links{display:flex;align-items:center;gap:13px;flex:0 0 auto}
+.member-login-link{color:#d6c8e6;font-size:11px;font-weight:700}
+.member-login-link:hover{color:#fff}
+@media(max-width:650px){.member-auth-links{gap:9px}.member-auth-links .button{font-size:9px;padding:10px 11px}.member-login-link{font-size:10px}}
