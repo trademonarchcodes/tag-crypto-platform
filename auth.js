@@ -7,8 +7,8 @@ document.querySelectorAll('[data-password-toggle]').forEach(t=>t.addEventListene
  const slash=t.querySelector('[data-eye-slash]');if(slash)slash.hidden=reveal;
  t.setAttribute('aria-label',reveal?'Hide password':'Show password');t.setAttribute('aria-pressed',String(reveal));
 }));
-const base='/tag-crypto-platform/';
-const redirect=page=>location.origin+base+page;
+const TAG_SITE_URL='https://tagfuturecoin.pages.dev/';
+const redirect=page=>new URL(page,TAG_SITE_URL).href;
 const ready=()=>Boolean(window.supabase?.createClient&&window.TAG_SUPABASE_URL&&window.TAG_SUPABASE_PUBLISHABLE_KEY);
 let db=null;
 if(ready()){db=window.supabase.createClient(window.TAG_SUPABASE_URL,window.TAG_SUPABASE_PUBLISHABLE_KEY);window.tagSupabase=db}
