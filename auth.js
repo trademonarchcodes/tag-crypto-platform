@@ -2,7 +2,7 @@
 const formValue=(form,name)=>form.elements.namedItem(name)?.value?.trim?.() ?? form.elements.namedItem(name)?.value ?? '';
 const msg=(s,bad=false)=>{const el=document.querySelector('[data-auth-message]');if(el){el.textContent=s;el.classList.toggle('error',bad)}};
 // Password visibility is a local UI feature and must work even if the auth SDK is unavailable.
-document.querySelectorAll('[data-password-toggle]').forEach(t=>t.addEventListener('click',()=>{const input=t.closest('.password-field')?.querySelector('input');if(!input)return;const reveal=input.type==='password';input.type=reveal?'text':'password';const open=t.querySelector('[data-eye-open]');const closed=t.querySelector('[data-eye-closed]');if(open)open.style.display=reveal?'none':'';if(closed)closed.style.display=reveal?'':'none';t.setAttribute('aria-label',reveal?'Hide password':'Show password');t.setAttribute('aria-pressed',String(reveal));}));
+document.querySelectorAll('[data-password-toggle]').forEach(t=>t.addEventListener('click',()=>{const input=t.closest('.password-field')?.querySelector('input');if(!input)return;const reveal=input.type==='password';input.type=reveal?'text':'password';const slash=t.querySelector('[data-eye-slash]');if(slash)slash.hidden=reveal;t.setAttribute('aria-label',reveal?'Hide password':'Show password');t.setAttribute('aria-pressed',String(reveal));}));
 if(!window.supabase?.createClient||!window.TAG_SUPABASE_URL||!window.TAG_SUPABASE_PUBLISHABLE_KEY){msg('The secure signup service could not load. Check your internet connection and refresh the page.',true);return;}
 const db=window.supabase.createClient(window.TAG_SUPABASE_URL,window.TAG_SUPABASE_PUBLISHABLE_KEY);window.tagSupabase=db;
 const base='/tag-crypto-platform/';
