@@ -36,3 +36,14 @@
  .admin-metrics .metric-card strong{font-size:23px}.admin-token-grid{grid-template-columns:1fr}
  .admin-table{min-width:930px}.admin-warning{padding:14px}
 }
+
+/* Strong, high-visibility admin controls */
+.admin-refresh,.admin-signout{min-height:43px;padding:11px 17px;border:2px solid #a97ae0;border-bottom:4px solid #4b2b80;border-radius:9px;background:linear-gradient(135deg,#302044,#1a1428);color:#fff;font:800 11px var(--font);letter-spacing:.2px;box-shadow:0 5px 0 #090711,0 9px 18px #0005,inset 0 1px #ffffff18;transition:transform .16s,box-shadow .16s,filter .16s}
+.admin-refresh:hover,.admin-signout:hover{transform:translateY(-2px);filter:brightness(1.15);border-color:#d2aaff;box-shadow:0 7px 0 #090711,0 13px 22px #8d54d533}
+.admin-actions button{min-height:35px;padding:8px 13px!important;border:2px solid #a97ae0!important;border-bottom-width:3px!important;border-radius:8px!important;background:linear-gradient(135deg,#302044,#1a1428)!important;color:#fff!important;font:800 10px var(--font)!important;letter-spacing:.2px;box-shadow:0 3px 0 #090711,0 6px 12px #0004;transition:transform .15s,filter .15s}
+.admin-actions button:hover{transform:translateY(-1px);filter:brightness(1.2)}
+.admin-actions .admin-approve{border-color:#70c894!important;background:linear-gradient(135deg,#17452f,#10291f)!important;color:#c5f7d3!important}
+.admin-actions .admin-reject{border-color:#d17d89!important;background:linear-gradient(135deg,#4a202b,#29131a)!important;color:#ffd0d5!important}
+.admin-refresh:active,.admin-signout:active,.admin-actions button:active{transform:translateY(2px);box-shadow:0 1px 0 #090711}
+.admin-refresh:focus-visible,.admin-signout:focus-visible,.admin-actions button:focus-visible{outline:3px solid #e4c5ff;outline-offset:3px}
+@media(max-width:650px){.admin-refresh,.admin-signout{min-height:42px;padding:10px 13px}.admin-actions button{min-height:36px}}
