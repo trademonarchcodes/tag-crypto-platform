@@ -10,6 +10,7 @@
     el.classList.toggle('success', type === 'success');
   };
   const value = (form, name) => String(form.elements.namedItem(name)?.value || '').trim();
+  const rawValue = (form, name) => String(form.elements.namedItem(name)?.value || '');
   const setBusy = (button, busy, label) => {
     if (!button) return;
     button.disabled = busy;
@@ -53,7 +54,7 @@
     const button = signup.querySelector('button[type="submit"]');
     const fullName = value(signup, 'full_name');
     const email = value(signup, 'email').toLowerCase();
-    const password = value(signup, 'password');
+    const password = rawValue(signup, 'password');
     if (fullName.length < 2) return setStatus('Please enter your full name.', 'error');
     if (password.length < 8) return setStatus('Password must be at least 8 characters.', 'error');
     if (!db) return setStatus('Account service is unavailable. Refresh the page and try again.', 'error');
@@ -92,7 +93,7 @@
     setBusy(button, true, 'Signing in…');
     setStatus('Checking your account…');
     try {
-      const { data, error } = await db.auth.signInWithPassword({ email: value(login, 'email').toLowerCase(), password: value(login, 'password') });
+      const { data, error } = await db.auth.signInWithPassword({ email: value(login, 'email').toLowerCase(), password: rawValue(login, 'password') });
       if (error) throw error;
       const page = await destinationFor(data.user);
       window.location.assign(new URL(page, SITE_URL).href);
@@ -126,7 +127,7 @@
     if (!newPassword.reportValidity()) return;
     const button = newPassword.querySelector('button[type="submit"]');
     if (!db) return setStatus('Password service is unavailable. Refresh and try again.', 'error');
-    const password = value(newPassword, 'password');
+    const password = rawValue(newPassword, 'password');
     if (password.length < 8) return setStatus('Password must be at least 8 characters.', 'error');
     setBusy(button, true, 'Updating…');
     try {
