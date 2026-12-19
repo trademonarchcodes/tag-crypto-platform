@@ -6,7 +6,7 @@ const db=window.supabase.createClient(window.TAG_SUPABASE_URL,window.TAG_SUPABAS
 const base='/tag-crypto-platform/';
 const redirect=(page)=>location.origin+base+page;
 async function go(user){const {data,error}=await db.from('user_roles').select('role').eq('user_id',user.id);if(error)throw error;location.replace(data?.some(x=>x.role==='admin')?'admin.html':'member.html')}
-document.querySelectorAll('[data-password-toggle]').forEach(t=>t.addEventListener('click',()=>{const input=t.parentElement.querySelector('input');const reveal=input.type==='password';input.type=reveal?'text':'password';t.textContent=reveal?'Hide':'Show';t.setAttribute('aria-label',reveal?'Hide password':'Show password');t.setAttribute('aria-pressed',String(reveal));}));
+document.querySelectorAll('[data-password-toggle]').forEach(t=>t.addEventListener('click',()=>{const input=t.parentElement.querySelector('input');const reveal=input.type==='password';input.type=reveal?'text':'password';t.querySelector('[data-eye-open]').hidden=reveal;t.querySelector('[data-eye-closed]').hidden=!reveal;t.setAttribute('aria-label',reveal?'Hide password':'Show password');t.setAttribute('aria-pressed',String(reveal));}));
 let f=document.querySelector('#tag-login-form');
 if(f)f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button[type="submit"]');b.disabled=true;msg('Signing in…');try{const {data,error}=await db.auth.signInWithPassword({email:formValue(f,'email'),password:formValue(f,'password')});if(error)throw error;await go(data.user)}catch(x){msg(x.message||'Login failed. Please try again.',true);b.disabled=false}});
 f=document.querySelector('#tag-signup-form');
