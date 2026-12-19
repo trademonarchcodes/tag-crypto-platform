@@ -84,10 +84,10 @@
         return;
       }
 
-      setStatus('Account created. Check your inbox for the confirmation email, then return to log in.', 'success');
-      submit.textContent = 'Account created';
-      submit.disabled = true;
-      submit.removeAttribute('aria-busy');
+      const successUrl = new URL('signup-success.html', document.baseURI);
+      successUrl.searchParams.set('email', email);
+      window.location.replace(successUrl.href);
+      return;
     } catch (error) {
       let message = error?.message || 'We could not create your account. Please try again.';
       if (/already registered|already exists|user already/i.test(message)) {
