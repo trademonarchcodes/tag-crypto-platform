@@ -158,3 +158,11 @@
 .admin-layout .admin-nav .side-link{font-size:13px;font-weight:750}
 .admin-layout .admin-bottom-nav a{font-size:11px;font-weight:800}
 @media(max-width:650px){.admin-layout .admin-top h1{font-weight:800}.admin-layout .admin-section-heading h2{font-size:20px}.admin-layout .admin-table td{font-size:13px}}
+
+
+/* Solana USDT receiving account setup */
+.usdt-setup-panel .wallet-connect-actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.usdt-setup-panel .wallet-connect-actions button{min-height:45px;font-size:12px;font-weight:850}
+.usdt-setup-panel .wallet-connect-actions button:disabled{opacity:.45;cursor:not-allowed}
+.usdt-setup-panel .plan-row strong{overflow-wrap:anywhere;max-width:100%;text-align:right}
+@media(max-width:650px){.usdt-setup-panel .wallet-connect-actions{display:grid;grid-template-columns:1fr}.usdt-setup-panel .wallet-connect-actions button{width:100%}.usdt-setup-panel .plan-row{align-items:flex-start;flex-direction:column;gap:6px}.usdt-setup-panel .plan-row strong{text-align:left}}
