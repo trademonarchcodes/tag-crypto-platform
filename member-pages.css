@@ -10,3 +10,36 @@
 .wallet-address-card span{font:700 9px var(--font);letter-spacing:1px;color:#c7a1ed}
 .wallet-address-card strong{font:600 12px/1.7 monospace;color:#f1e8fa;overflow-wrap:anywhere}
 .wallet-record-title{margin-top:24px!important}
+
+
+/* TAG member area visual refresh */
+.member-app{background:radial-gradient(ellipse at 50% -8%,#6a36a52d,transparent 39%),radial-gradient(ellipse at 100% 55%,#39205c15,transparent 35%),#090711}
+.member-header{height:82px;background:#0c0915ed;border-bottom:1px solid #b77cff25;backdrop-filter:blur(16px)}
+.member-header-user button{border-radius:9px;padding:10px 15px;font-weight:700;transition:background .2s,border-color .2s}
+.member-header-user button:hover{background:#a65cff19;border-color:#b77cff65}
+.member-page{width:min(100% - 36px,1320px);padding:38px 0 54px}
+.page-heading{padding:4px 2px 21px;border-bottom:1px solid #ffffff12}
+.page-heading h1{font-size:clamp(32px,4.2vw,48px);letter-spacing:-1.8px}
+.page-heading p{font-size:13px;line-height:1.7}
+.member-greeting{padding:10px 13px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff06}
+.member-notice{border-radius:13px;box-shadow:inset 0 1px #ffffff08}
+.release-card,.page-panel{border-radius:17px;padding:clamp(20px,2.5vw,30px);box-shadow:0 15px 38px #0002,inset 0 1px #ffffff09}
+.release-card{position:relative;overflow:hidden}
+.release-card:after{content:"";position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border-radius:50%;border:1px solid #d2a85a25;box-shadow:0 0 0 24px #a65cff08,0 0 0 48px #a65cff05;pointer-events:none}
+.personal-metrics article{border-radius:14px;background:linear-gradient(145deg,#201830,#100d1b);box-shadow:inset 0 1px #ffffff0a;transition:transform .2s,border-color .2s}
+.personal-metrics article:hover{transform:translateY(-2px);border-color:#b77cff55}
+.page-panel h2{font-size:21px;letter-spacing:-.4px}
+.page-option{padding:18px 2px}
+.personal-form input{min-height:47px;border-radius:10px}
+.personal-form input:focus{outline:2px solid #b77cff70;outline-offset:1px}
+.table-scroll,.activity-table-wrap{border:1px solid #ffffff14;border-radius:12px;background:#0c0914}
+.personal-table th,.personal-table td{padding:14px}
+.member-bottom-nav{padding:9px max(9px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));background:#100c1bf5;border-top:1px solid #b77cff45;box-shadow:0 -14px 40px #0008}
+.member-bottom-nav a{min-height:59px;gap:5px;font-size:9px;letter-spacing:.2px;transition:background .18s,color .18s}
+.member-bottom-nav a .nav-symbol{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;font-size:17px}
+.member-bottom-nav a .nav-symbol svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.member-bottom-nav a.active{background:linear-gradient(145deg,#a65cff25,#6b3c9c12);box-shadow:inset 0 0 0 1px #bd8aff32}
+.member-bottom-nav a:active{transform:scale(.97)}
+.price-display-panel{border-color:#d2a85a55;background:radial-gradient(ellipse at 90% 0%,#a65cff23,transparent 55%),linear-gradient(145deg,#21182b,#100d1b)}
+.price-display-panel h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.7px}
+@media(max-width:700px){.member-header{height:68px}.member-page{width:min(100% - 26px,1320px);padding-top:25px;padding-bottom:35px}.page-heading{padding-bottom:16px}.member-greeting{display:inline-block}.release-card,.page-panel{padding:19px}.personal-metrics article:hover{transform:none}.member-bottom-nav a{min-height:56px;font-size:8px}.member-bottom-nav a .nav-symbol{width:24px;height:24px}.member-bottom-nav a .nav-symbol svg{width:19px;height:19px}}
