@@ -115,6 +115,11 @@
           return;
         }
         if(!saleEnabled){say('Purchases are temporarily paused. Do not send SOL.',true);return;}
+        const tagAmount=Number($('tag-quantity')?.value||0);
+        if(!Number.isFinite(tagAmount)||tagAmount<=0||!Number.isInteger(tagAmount)){
+          say('Enter a valid whole-number TAG quantity before purchasing.',true);
+          return;
+        }
 
         const provider=window.phantom?.solana||window.solana||window.phantom?.ethereum;
         if(!provider?.isPhantom){
