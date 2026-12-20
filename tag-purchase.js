@@ -82,7 +82,11 @@
     calculate();
 
     if(testMode){
-      say('Private payment test mode is enabled for this account only. This is a REAL Solana mainnet payment, limited to exactly 1 TAG plus the 1% fee. Confirm the amount and recipient in Phantom before signing.');
+      if(quantity){quantity.value='';quantity.disabled=true;}
+      if($('purchase-principal'))$('purchase-principal').textContent='—';
+      if($('purchase-fee'))$('purchase-fee').textContent='—';
+      if($('purchase-total'))$('purchase-total').textContent='—';
+      say('Wallet connection test only. Connect Phantom to confirm your wallet. No SOL payment or TAG purchase will take place.');
     }else if(!saleEnabled){
       say(pendingVerification
         ?'Sales are paused, but you have a payment awaiting verification. Retry verification below; do not send another payment.'
@@ -102,16 +106,19 @@
         }
         if(!saleEnabled){say('Purchases are temporarily paused. Do not send SOL.',true);return;}
 
-        const tagAmount=Number(quantity?.value);
-        if(!Number.isFinite(tagAmount)||tagAmount<=0||!Number.isInteger(tagAmount)){
-          say('Enter a whole-number TAG amount greater than zero.',true);return;
-        }
-        if(testMode&&tagAmount!==1){
-          say('Private payment testing is limited to exactly 1 TAG.',true);return;
-        }
-        const provider=window.phantom?.solana||window.solana;
+        const provider=window.phantom?.solana||window.solana||window.phantom?.ethereum;
         if(!provider?.isPhantom){
-          say('Phantom wallet was not detected. Open this page in a browser with Phantom installed.',true);return;
+          if(testMode&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')){
+            say('Opening TAG inside Phantom. If it does not open automatically, open Phantom and visit https://tagfuturecoin.pages.dev/buy-tag.html from its in-app browser.');
+            const target=encodeURIComponent(location.href);
+            const ref=encodeURIComponent(location.origin);
+            location.href='https://phantom.com/ul/browse/'+target+'?ref='+ref;
+            return;
+          }
+          say(testMode
+            ?'Phantom was not detected. On mobile, open Phantom → search/browse → enter tagfuturecoin.pages.dev. On desktop, install or enable the Phantom browser extension, then reload this page.'
+            :'Phantom wallet was not detected. Open this page inside Phantom on mobile or use a browser with the Phantom extension.',true);
+          return;
         }
 
         busy=true;calculate();button.textContent='Connecting wallet…';
