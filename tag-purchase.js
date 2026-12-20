@@ -15,7 +15,7 @@
     const [whole,frac='']=s.split('.');
     return BigInt(whole)*1000000000n+BigInt((frac+'000000000').slice(0,9));
   };
-  let session=null, priceSol=0, saleEnabled=false, busy=false;
+  let session=null, priceSol=0, saleEnabled=false, testMode=false, busy=false;
   let pendingVerification=null, paymentCompleted=false;
 
   function restorePendingVerification() {
@@ -60,9 +60,13 @@
       .select('price_sol_per_tag,sale_enabled').eq('setting_key','current').single();
     if(error) throw error;
     priceSol=Number(settings.price_sol_per_tag||0);
-    saleEnabled=!!settings.sale_enabled;
+    const {data:testAllowed,error:testError}=await db.rpc('can_run_internal_payment_test');
+    if(testError) throw testError;
+    testMode=!settings.sale_enabled&&testAllowed===true;
+    saleEnabled=!!settings.sale_enabled||testMode;
 
     const quantity=$('tag-quantity'), button=$('connect-wallet-pay');
+    if(testMode&&quantity){quantity.value='1';quantity.min='1';quantity.max='1';quantity.readOnly=true;}
     const calculate=()=>{
       const amount=Math.max(0,Number(quantity?.value||0));
       const principal=amount*priceSol, fee=principal*.01, total=principal+fee;
@@ -77,7 +81,9 @@
     quantity?.addEventListener('input',calculate);
     calculate();
 
-    if(!saleEnabled){
+    if(testMode){
+      say('Private payment test mode is enabled for this account only. This is a REAL Solana mainnet payment, limited to exactly 1 TAG plus the 1% fee. Confirm the amount and recipient in Phantom before signing.');
+    }else if(!saleEnabled){
       say(pendingVerification
         ?'Sales are paused, but you have a payment awaiting verification. Retry verification below; do not send another payment.'
         :'Purchases are temporarily paused. Do not send SOL or submit a payment. Your member account remains active.');
@@ -99,6 +105,9 @@
         const tagAmount=Number(quantity?.value);
         if(!Number.isFinite(tagAmount)||tagAmount<=0||!Number.isInteger(tagAmount)){
           say('Enter a whole-number TAG amount greater than zero.',true);return;
+        }
+        if(testMode&&tagAmount!==1){
+          say('Private payment testing is limited to exactly 1 TAG.',true);return;
         }
         const provider=window.phantom?.solana||window.solana;
         if(!provider?.isPhantom){
