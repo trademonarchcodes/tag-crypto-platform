@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const db = window.tagSupabase;
   const DESTINATION = '7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU';
+  const PENDING_KEY = 'tag_pending_sol_verification';
   const say = (message, error=false) => {
     const el=$('purchase-status');
     if(el){el.textContent=message;el.dataset.state=error?'error':'ok';}
@@ -17,6 +18,16 @@
   let session=null, priceSol=0, saleEnabled=false, busy=false;
   let pendingVerification=null, paymentCompleted=false;
 
+  function restorePendingVerification() {
+    try {
+      const saved=JSON.parse(sessionStorage.getItem(PENDING_KEY)||'null');
+      if(saved&&typeof saved.purchaseId==='string'&&typeof saved.signature==='string'&&
+         saved.signature.length>=80&&saved.signature.length<=100&&typeof saved.sender==='string'&&saved.sender.length>=32&&saved.sender.length<=44) {
+        pendingVerification=saved;
+      } else sessionStorage.removeItem(PENDING_KEY);
+    } catch { sessionStorage.removeItem(PENDING_KEY); }
+  }
+
   async function verifyPending() {
     if(!pendingVerification) throw new Error('There is no pending payment verification.');
     const {data,error}=await db.functions.invoke('verify-solana-payment',{
@@ -30,6 +41,7 @@
     if(!data?.verified) throw new Error(data?.error||'The payment has not been verified yet.');
     const signature=pendingVerification.signature;
     pendingVerification=null;
+    sessionStorage.removeItem(PENDING_KEY);
     paymentCompleted=true;
     say('Payment verified on Solana. Your TAG credit is awaiting administrator review. Transaction: '+signature);
     const button=$('connect-wallet-pay');
@@ -42,6 +54,8 @@
     if(sessionError) throw sessionError;
     if(!current){location.replace('login.html');return;}
     session=current;
+    restorePendingVerification();
+
     const {data:settings,error}=await db.from('token_settings')
       .select('price_sol_per_tag,sale_enabled').eq('setting_key','current').single();
     if(error) throw error;
@@ -56,33 +70,31 @@
       if($('purchase-fee'))$('purchase-fee').textContent=fmt(fee)+' SOL';
       if($('purchase-total'))$('purchase-total').textContent=fmt(total)+' SOL';
       if(button){
-        button.disabled=!saleEnabled||busy||paymentCompleted||(!pendingVerification&&(!Number.isFinite(amount)||amount<=0));
-        if(pendingVerification)button.textContent='Retry payment verification';
+        button.disabled=busy||paymentCompleted||(!pendingVerification&&(!saleEnabled||!Number.isFinite(amount)||amount<=0));
+        button.textContent=pendingVerification?'Retry payment verification':(saleEnabled?'Connect wallet & pay':'Purchases temporarily paused');
       }
     };
     quantity?.addEventListener('input',calculate);
     calculate();
 
     if(!saleEnabled){
-      if(button){button.disabled=true;button.setAttribute('aria-disabled','true');button.textContent='Purchases temporarily paused';}
-      say('Purchases are temporarily paused. Do not send SOL or submit a payment. Your member account remains active.');
-      return;
+      say(pendingVerification
+        ?'Sales are paused, but you have a payment awaiting verification. Retry verification below; do not send another payment.'
+        :'Purchases are temporarily paused. Do not send SOL or submit a payment. Your member account remains active.');
     }
 
     if(button){
-      button.textContent='Connect wallet & pay';
       button.addEventListener('click',async()=>{
         if(busy||paymentCompleted)return;
         if(pendingVerification){
           busy=true;button.disabled=true;button.textContent='Verifying existing payment…';
-          try{
-            await verifyPending();
-          }catch(e){
+          try{await verifyPending();}
+          catch(e){
             say((e?.message||'Verification is still pending.')+' Do not pay again. Transaction: '+pendingVerification.signature,true);
-            button.textContent='Retry payment verification';
-          }finally{busy=false;if(pendingVerification){button.disabled=false;button.textContent='Retry payment verification';}}
+          }finally{busy=false;calculate();}
           return;
         }
+        if(!saleEnabled){say('Purchases are temporarily paused. Do not send SOL.',true);return;}
 
         const tagAmount=Number(quantity?.value);
         if(!Number.isFinite(tagAmount)||tagAmount<=0||!Number.isInteger(tagAmount)){
@@ -138,6 +150,7 @@
           if(!signature)throw new Error('Phantom did not return a transaction signature.');
 
           pendingVerification={purchaseId,signature,sender};
+          sessionStorage.setItem(PENDING_KEY,JSON.stringify(pendingVerification));
           say('Payment submitted. Waiting for independent Solana verification…');
           let lastError=null;
           for(let attempt=0;attempt<3;attempt++){
@@ -150,15 +163,10 @@
           const message=e?.message||'Payment could not be completed.';
           if(signature&&pendingVerification){
             say(message+' Your transaction signature is '+signature+'. Do not pay again. Use Retry payment verification.',true);
-            button.textContent='Retry payment verification';
           }else{
             say(message+(purchaseId?' Your purchase request is saved; no confirmed payment was recorded.':'') ,true);
           }
-        }finally{
-          busy=false;
-          if(pendingVerification){button.disabled=false;button.textContent='Retry payment verification';}
-          else if(!paymentCompleted){button.textContent='Connect wallet & pay';calculate();}
-        }
+        }finally{busy=false;calculate();}
       });
     }
   }catch(error){
