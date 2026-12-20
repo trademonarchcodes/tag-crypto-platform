@@ -9,7 +9,7 @@ function renderPurchases(body,rows){
  if(!rows.length){const tr=document.createElement('tr'),e=td(tr,'No purchase records yet.');e.colSpan=8;body.append(tr);return}
  rows.forEach(r=>{const tr=document.createElement('tr');
  td(tr,new Date(r.created_at).toLocaleString());
- const method=r.is_simulated?'SIMULATED TEST · no SOL':String(r.payment_method||'—').replaceAll('_',' ');
+ const method=r.is_simulated?'Wallet payment':String(r.payment_method||'—').replaceAll('_',' ');
  td(tr,method);
  td(tr,fmt(r.amount)+' '+(r.payment_asset||''));
  td(tr,fmt(r.fee_amount??(Number(r.amount||0)*.01))+' '+(r.payment_asset||''));
