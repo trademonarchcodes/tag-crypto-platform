@@ -4,23 +4,23 @@ const $=id=>document.getElementById(id),db=window.tagSupabase;
 const fmt=n=>Number(n||0).toLocaleString(undefined,{maximumFractionDigits:6});
 const date=v=>v?new Date(v).toLocaleString():'—';
 const cell=(tr,v)=>{const td=document.createElement('td');td.textContent=String(v??'—');tr.appendChild(td);return td;};
-let session=null,members=[],purchases=[];
+let session=null,members=[],purchases=[],internalTestIds=new Set();
 const status=v=>{const e=$('admin-load-status');if(e)e.textContent=v;};
 function renderMembers(){
  const body=$('member-admin-rows');if(!body)return;body.replaceChildren();
  const q=($('member-search')?.value||'').trim().toLowerCase();
- const rows=members.filter(m=>(m.full_name||'').toLowerCase().includes(q)||(m.email||'').toLowerCase().includes(q));
+ const rows=members.filter(m=>(m.full_name||'').toLowerCase().includes(q)||(m.email||'').toLowerCase().includes(q)||(internalTestIds.has(m.id)&&'internal test'.includes(q)));
  if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,q?'No matching members.':'No member profiles found.');td.colSpan=4;body.append(tr);return;}
  rows.forEach(m=>{const tr=document.createElement('tr');cell(tr,m.full_name||'Member');cell(tr,m.email);cell(tr,date(m.created_at));cell(tr,String(m.id||'').slice(0,8)+'…');body.append(tr);});
 }
 function renderPurchases(){
  const body=$('purchase-admin-rows');if(!body)return;body.replaceChildren();
  const q=($('purchase-search')?.value||'').trim().toLowerCase(),filter=$('purchase-filter')?.value||'all';
- const rows=purchases.filter(r=>(filter==='all'||r.status===filter)&&[r.user_id,r.payment_method,r.amount,r.fee_amount,r.total_amount,r.payment_asset,r.transaction_reference,r.status].some(v=>String(v??'').toLowerCase().includes(q)));
- if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,purchases.length?'No submissions match this filter.':'No purchase submissions received.');td.colSpan=11;body.append(tr);return;}
+ const rows=purchases.filter(r=>(filter==='all'||r.status===filter)&&[r.user_id,r.payment_method,r.amount,r.fee_amount,r.total_amount,r.payment_asset,r.transaction_reference,r.status,internalTestIds.has(r.user_id)?'internal test':'member'].some(v=>String(v??'').toLowerCase().includes(q)));
+ if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,purchases.length?'No submissions match this filter.':'No purchase submissions received.');td.colSpan=12;body.append(tr);return;}
  rows.forEach(r=>{
   const tr=document.createElement('tr');
-  cell(tr,String(r.user_id||'').slice(0,8)+'…');cell(tr,date(r.created_at));cell(tr,r.payment_method);
+  cell(tr,String(r.user_id||'').slice(0,8)+'…');const classification=cell(tr,internalTestIds.has(r.user_id)?'Internal test':'Member');if(internalTestIds.has(r.user_id))classification.className='admin-state pending';cell(tr,date(r.created_at));cell(tr,r.payment_method);
   cell(tr,fmt(r.amount)+' SOL');cell(tr,fmt(r.fee_amount??(Number(r.amount||0)*.01))+' SOL');
   cell(tr,fmt(r.total_amount??(Number(r.amount||0)*1.01))+' SOL');cell(tr,r.token_amount==null?'Pending approval':fmt(r.token_amount)+' TAG');
   cell(tr,r.payment_asset);cell(tr,r.transaction_reference);
