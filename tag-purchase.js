@@ -153,12 +153,26 @@
       busy=true;calculate();button.textContent=testMode?'Submitting purchase…':'Connecting wallet…';
       let purchaseId=null,signature=null,sender=null;
       try{
-        let provider=null;
+        let provider=null,solana=null,connection=null,spl=null,usdtAccounts=null;
         if(!testMode){
           provider=window.phantom?.solana||window.solana;
           const connected=await provider.connect();
           sender=connected.publicKey?.toString()||provider.publicKey?.toString();
           if(!sender)throw new Error('Could not read the connected Phantom wallet.');
+          solana=window.solanaWeb3;
+          if(!solana)throw new Error('Solana transaction library did not load. No payment was sent.');
+          connection=new solana.Connection(solana.clusterApiUrl('mainnet-beta'),'confirmed');
+          if(v.asset==='USDT'){
+            spl=window.splToken||window.SplToken;
+            if(!spl?.getAssociatedTokenAddressSync||!spl?.createTransferCheckedInstruction)throw new Error('Solana token tools did not load. No payment was sent.');
+            const mint=new solana.PublicKey(USDT_MINT),owner=provider.publicKey,destinationOwner=new solana.PublicKey(DESTINATION);
+            const sourceAta=spl.getAssociatedTokenAddressSync(mint,owner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
+            const destinationAta=spl.getAssociatedTokenAddressSync(mint,destinationOwner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
+            const [sourceInfo,destinationInfo]=await Promise.all([connection.getAccountInfo(sourceAta),connection.getAccountInfo(destinationAta)]);
+            if(!sourceInfo)throw new Error('Your Phantom wallet does not have a Solana USDT token account. Fund it with official Solana USDT first.');
+            if(!destinationInfo)throw new Error('The TAG USDT receiving token account is not initialized yet. No purchase request or payment was created. Please contact TAG support or choose SOL.');
+            usdtAccounts={mint,owner,sourceAta,destinationAta};
+          }
         }
         const {data:purchase,error:insertError}=await db.from('purchase_requests').insert({
           user_id:session.user.id,payment_method:testMode?'simulated_test':'connected_wallet',
@@ -173,9 +187,6 @@
           return;
         }
 
-        const solana=window.solanaWeb3;
-        if(!solana)throw new Error('Solana transaction library did not load. No payment was sent.');
-        const connection=new solana.Connection(solana.clusterApiUrl('mainnet-beta'),'confirmed');
         const latest=await connection.getLatestBlockhash('confirmed');
         let transaction;
         if(v.asset==='SOL'){
@@ -184,14 +195,7 @@
           transaction=new solana.Transaction({feePayer:provider.publicKey,recentBlockhash:latest.blockhash})
             .add(solana.SystemProgram.transfer({fromPubkey:provider.publicKey,toPubkey:new solana.PublicKey(DESTINATION),lamports:Number(lamports)}));
         }else{
-          const spl=window.splToken||window.SplToken;
-          if(!spl?.getAssociatedTokenAddressSync||!spl?.createTransferCheckedInstruction)throw new Error('Solana token tools did not load. No payment was sent.');
-          const mint=new solana.PublicKey(USDT_MINT),owner=provider.publicKey,destinationOwner=new solana.PublicKey(DESTINATION);
-          const sourceAta=spl.getAssociatedTokenAddressSync(mint,owner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
-          const destinationAta=spl.getAssociatedTokenAddressSync(mint,destinationOwner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
-          const [sourceInfo,destinationInfo]=await Promise.all([connection.getAccountInfo(sourceAta),connection.getAccountInfo(destinationAta)]);
-          if(!sourceInfo)throw new Error('Your Phantom wallet does not have a Solana USDT token account. Fund it with official Solana USDT first.');
-          if(!destinationInfo)throw new Error('The TAG USDT receiving token account is not initialized yet. Please choose SOL or contact TAG support; no payment was sent.');
+          const {mint,owner,sourceAta,destinationAta}=usdtAccounts;
           const atomic=decimalToAtomic(purchase.total_amount,USDT_DECIMALS);
           transaction=new solana.Transaction({feePayer:owner,recentBlockhash:latest.blockhash})
             .add(spl.createTransferCheckedInstruction(sourceAta,mint,destinationAta,owner,atomic,USDT_DECIMALS,[],spl.TOKEN_PROGRAM_ID));
