@@ -58,7 +58,7 @@ async function loadTokenPricing(){
   if(error)throw error;
   $('price-usd').value=Number(data.price_usd_per_tag).toFixed(2);
   $('price-sol').value=Number(data.price_sol_per_tag).toFixed(9);
-  $('pricing-current-display').textContent='$'+Number(data.price_usd_per_tag).toFixed(2)+' USD · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
+  $('pricing-current-display').textContent='$'+Number(data.price_usd_per_tag).toFixed(2)+' USD / '+Number(data.price_usd_per_tag).toFixed(2)+' USDT · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
   note.textContent='Loaded · last updated '+new Date(data.updated_at).toLocaleString()+(data.sale_enabled?' · sale enabled':' · sale remains disabled');
  }catch(e){note.textContent=e.message||'Could not load pricing.';}
  form.addEventListener('submit',async event=>{
@@ -72,7 +72,7 @@ async function loadTokenPricing(){
    if(error)throw error;
    $('price-usd').value=Number(data.price_usd_per_tag).toFixed(2);
    $('price-sol').value=Number(data.price_sol_per_tag).toFixed(9);
-   $('pricing-current-display').textContent='$'+Number(data.price_usd_per_tag).toFixed(2)+' USD · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
+   $('pricing-current-display').textContent='$'+Number(data.price_usd_per_tag).toFixed(2)+' USD / '+Number(data.price_usd_per_tag).toFixed(2)+' USDT · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
    note.textContent='Prices saved successfully. Audit record created. Sale status is unchanged.';
   }catch(e){note.textContent=e.message||'Price update failed.';}
   finally{button.disabled=false;}
