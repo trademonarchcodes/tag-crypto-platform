@@ -142,3 +142,19 @@
 .dash-footer{padding:25px 3px 10px;border-top:1px solid #ffffff10}
 @media(max-width:800px){.admin-main{padding:20px 16px 100px}.admin-top{padding:19px;display:block}.admin-session{margin-top:15px;justify-content:space-between}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tools{align-items:stretch;flex-direction:column}.admin-search-label{max-width:none}.admin-filter{width:100%}.admin-token-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.admin-top{border-radius:14px}.admin-section{margin-top:17px}.admin-metrics .metric-card{min-height:125px;padding:16px}.admin-quick-links{gap:9px}.admin-table-wrap{border-radius:10px}.admin-warning{padding:14px 14px 14px 47px}.admin-warning:before{left:13px;top:14px}}
+
+
+/* Dashboard readability refresh: larger, bolder admin interface */
+.admin-layout{font-weight:600}
+.admin-layout .admin-subtitle,.admin-layout .admin-statusline,.admin-layout .admin-panel-head p,.admin-layout .admin-search-label,.admin-layout .admin-message,.admin-layout .admin-token-note{font-size:13px;font-weight:650;line-height:1.7}
+.admin-layout .admin-section-heading h2{font-size:23px;font-weight:800}
+.admin-layout .admin-refresh,.admin-layout .admin-signout{font-size:13px;font-weight:800}
+.admin-layout .admin-search-label{gap:8px}
+.admin-layout .admin-search,.admin-layout .admin-filter{height:45px;font-size:14px;font-weight:700}
+.admin-layout .admin-table th{font-size:12px;font-weight:800}
+.admin-layout .admin-table td{font-size:13px;font-weight:650;line-height:1.65}
+.admin-layout .admin-actions button{font-size:12px!important;font-weight:800!important}
+.admin-layout .admin-state{font-size:13px;font-weight:800}
+.admin-layout .admin-nav .side-link{font-size:13px;font-weight:750}
+.admin-layout .admin-bottom-nav a{font-size:11px;font-weight:800}
+@media(max-width:650px){.admin-layout .admin-top h1{font-weight:800}.admin-layout .admin-section-heading h2{font-size:20px}.admin-layout .admin-table td{font-size:13px}}
