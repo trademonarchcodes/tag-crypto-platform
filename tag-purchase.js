@@ -60,6 +60,7 @@
           if(insertError)throw insertError;
           purchaseId=purchase.id;
           const totalLamports=toLamports(purchase.total_amount);
+          if(totalLamports>BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Payment amount exceeds the safe transaction limit. No payment was sent.');
           const solana=window.solanaWeb3;
           if(!solana)throw new Error('Solana transaction library did not load. Your request was created but no payment was sent.');
           const connection=new solana.Connection(solana.clusterApiUrl('mainnet-beta'),'confirmed');
@@ -77,9 +78,15 @@
           signature=typeof sent==='string'?sent:sent.signature;
           if(!signature)throw new Error('Phantom did not return a transaction signature.');
           say('Payment submitted. Waiting for independent Solana verification…');
-          const {data:verification,error:verifyError}=await db.functions.invoke('verify-solana-payment',{
-            body:{purchase_id:purchaseId,signature,sender_wallet:sender}
-          });
+          let verification=null, verifyError=null;
+          for(let attempt=0;attempt<3;attempt++){
+            const result=await db.functions.invoke('verify-solana-payment',{
+              body:{purchase_id:purchaseId,signature,sender_wallet:sender}
+            });
+            verification=result.data;verifyError=result.error;
+            if(!verifyError&&verification?.verified)break;
+            if(attempt<2)await new Promise(resolve=>setTimeout(resolve,3000));
+          }
           if(verifyError)throw verifyError;
           if(!verification?.verified)throw new Error(verification?.error||'The payment has not been verified yet.');
           say('Payment verified on Solana. Your TAG credit is now awaiting administrator review. Transaction: '+signature);
