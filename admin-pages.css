@@ -88,3 +88,9 @@
  .admin-bottom-nav a.active svg{stroke:#e1b9ff;filter:drop-shadow(0 0 7px #b36cffaa)}
 }
 @media(min-width:651px){.admin-bottom-nav{display:none}}
+
+/* Dedicated admin page navigation polish */
+.admin-nav .side-link.active{border-color:#b98af0;background:linear-gradient(110deg,#a65cff24,#6b3c9c12);color:#f0d9ff}
+.admin-quick-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.admin-quick-links .button{min-width:175px;justify-content:center;text-align:center}
+@media(max-width:650px){.admin-quick-links{display:grid;grid-template-columns:1fr}.admin-quick-links .button{width:100%}}
