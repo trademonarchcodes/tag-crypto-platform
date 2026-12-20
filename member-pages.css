@@ -3,3 +3,10 @@
 /* TAG dashboard identity: circular official logo */
 .brand-logo{width:54px;height:54px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #d6b16c;padding:2px;background:#171126;box-shadow:0 0 0 3px #a66cff22,0 0 20px #a66cff30;flex:0 0 auto}
 .member-header .brand-logo{width:48px;height:48px}
+
+.wallet-connect-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.wallet-connect-actions button{cursor:pointer}
+.wallet-address-card{display:grid;gap:8px;margin:16px 0;padding:15px;border:1px solid #b77cff45;border-radius:10px;background:#a65cff0d}
+.wallet-address-card span{font:700 9px var(--font);letter-spacing:1px;color:#c7a1ed}
+.wallet-address-card strong{font:600 12px/1.7 monospace;color:#f1e8fa;overflow-wrap:anywhere}
+.wallet-record-title{margin-top:24px!important}
