@@ -11,7 +11,7 @@
     const [whole,frac='']=s.split('.');
     return BigInt(whole)*1000000000n+BigInt((frac+'000000000').slice(0,9));
   };
-  let session=null, priceSol=0, saleEnabled=false, busy=false;
+  let session=null, priceSol=0, saleEnabled=false, busy=false, pendingVerification=null;
   try {
     if(!db) throw new Error('Secure account service is unavailable. Refresh and try again.');
     const {data:{session:current},error:sessionError}=await db.auth.getSession();
@@ -42,6 +42,23 @@
       button.textContent='Connect wallet & pay';
       button.addEventListener('click',async()=>{
         if(busy)return;
+        if(pendingVerification){
+          busy=true;button.disabled=true;button.textContent='Verifying existing payment…';
+          try{
+            const {data:verification,error}=await db.functions.invoke('verify-solana-payment',{
+              body:{purchase_id:pendingVerification.purchaseId,signature:pendingVerification.signature,sender_wallet:pendingVerification.sender}
+            });
+            if(error)throw error;
+            if(!verification?.verified)throw new Error(verification?.error||'The payment has not been verified yet.');
+            const verifiedSignature=pendingVerification.signature;pendingVerification=null;
+            say('Payment verified on Solana. Your TAG credit is awaiting administrator review. Transaction: '+verifiedSignature);
+            button.textContent='Payment verified · awaiting review';
+          }catch(e){
+            say((e?.message||'Verification is still pending.')+' Do not pay again. Transaction: '+pendingVerification.signature,true);
+            button.textContent='Retry payment verification';
+          }finally{busy=false;button.disabled=false;}
+          return;
+        }
         const tagAmount=Number(quantity?.value);
         if(!Number.isFinite(tagAmount)||tagAmount<=0||!Number.isInteger(tagAmount)){say('Enter a whole-number TAG amount greater than zero.',true);return;}
         const provider=window.phantom?.solana;
@@ -77,7 +94,7 @@
           const sent=await provider.signAndSendTransaction(transaction);
           signature=typeof sent==='string'?sent:sent.signature;
           if(!signature)throw new Error('Phantom did not return a transaction signature.');
-          say('Payment submitted. Waiting for independent Solana verification…');
+          pendingVerification={purchaseId,signature,sender};\n          say('Payment submitted. Waiting for independent Solana verification…');
           let verification=null, verifyError=null;
           for(let attempt=0;attempt<3;attempt++){
             const result=await db.functions.invoke('verify-solana-payment',{
