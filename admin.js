@@ -32,7 +32,7 @@ function renderPurchases(){
    if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated){b.disabled=true;b.title='Server-side Solana verification is required before approval.';}
    b.addEventListener('click',async()=>{
     const prompt=next==='approved'
-      ?'Have you verified this transaction on Solana and confirmed that the total includes the 1% fee? Approval will credit the member’s internal TAG dashboard balance.'
+      ?(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'Have you verified this transaction on Solana and confirmed that the total includes the 1% fee? Approval will credit the member’s internal TAG dashboard balance.')
       :'Reject this purchase request?';
     if(!confirm(prompt))return;b.disabled=true;
     try{
