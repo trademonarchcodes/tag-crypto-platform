@@ -63,12 +63,12 @@
     priceSol=Number(settings.price_sol_per_tag||0);
     const {data:testAllowed,error:testError}=await db.rpc('can_run_internal_payment_test');
     if(testError) throw testError;
-    testMode=!settings.sale_enabled&&testAllowed===true;
+    testMode=testAllowed===true;
     saleEnabled=!!settings.sale_enabled;
     if(testMode){try{testConnected=localStorage.getItem(testConnectionKey())==='1';}catch{}}
 
     const quantity=$('tag-quantity'), button=$('connect-wallet-pay');
-    if(testMode&&quantity){quantity.value='1';quantity.min='1';quantity.max='1';quantity.readOnly=true;}
+    if(testMode&&quantity){quantity.value='100';quantity.min='1';quantity.step='1';quantity.readOnly=false;}
     const calculate=()=>{
       const amount=Math.max(0,Number(quantity?.value||0));
       const principal=amount*priceSol, fee=principal*.01, total=principal+fee;
@@ -77,18 +77,14 @@
       if($('purchase-total'))$('purchase-total').textContent=fmt(total)+' SOL';
       if(button){
         button.disabled=busy||paymentCompleted||(!testMode&&!pendingVerification&&(!saleEnabled||!Number.isFinite(amount)||amount<=0));
-        button.textContent=testMode?(testConnected?'Connected · Disconnect':'Connect Wallet'):(pendingVerification?'Retry payment verification':(saleEnabled?'Connect wallet & pay':'Purchases temporarily paused'));
+        button.textContent=testMode?(paymentCompleted?'Test purchase submitted · awaiting approval':(testConnected?'Connected · Buy TAG':'Connect Wallet')):(pendingVerification?'Retry payment verification':(saleEnabled?'Connect wallet & pay':'Purchases temporarily paused'));
       }
     };
     quantity?.addEventListener('input',calculate);
     calculate();
 
     if(testMode){
-      if(quantity){quantity.value='';quantity.disabled=true;}
-      if($('purchase-principal'))$('purchase-principal').textContent='—';
-      if($('purchase-fee'))$('purchase-fee').textContent='—';
-      if($('purchase-total'))$('purchase-total').textContent='—';
-      say(testConnected?'Test account is connected. No wallet or payment is needed. Tap Disconnect whenever you want.':'Test account connection mode is ready. Tap Connect Wallet; no Phantom app or payment is needed.');
+      say(testConnected?'Test account connected. You can submit a simulated purchase; no SOL will be transferred.':'Test account mode: connect locally first. No Phantom wallet or SOL payment is required.');
     }else if(!saleEnabled){
       say(pendingVerification
         ?'Sales are paused, but you have a payment awaiting verification. Retry verification below; do not send another payment.'
@@ -99,11 +95,40 @@
       button.addEventListener('click',async()=>{
         if(busy||paymentCompleted)return;
         if(testMode){
-          testConnected=!testConnected;
-          try{if(testConnected)localStorage.setItem(testConnectionKey(),'1');else localStorage.removeItem(testConnectionKey());}catch{}
-          button.textContent=testConnected?'Connected · Disconnect':'Connect Wallet';
-          say(testConnected?'Connected. Your test account stays connected until you disconnect. No Phantom wallet, SOL payment, purchase request, or TAG credit is involved.':'Disconnected. You can connect again whenever you like.');
-          calculate();
+          if(!testConnected){
+            testConnected=true;
+            try{localStorage.setItem(testConnectionKey(),'1');}catch{}
+            button.textContent='Connected · Buy TAG';
+            say('Test account connected. Choose a TAG quantity and tap Buy TAG to submit a simulated purchase. No SOL will be transferred.');
+            calculate();
+            return;
+          }
+          const tagAmount=Number($('tag-quantity')?.value||0);
+          if(!Number.isSafeInteger(tagAmount)||tagAmount<=0){
+            say('Enter a valid whole-number TAG quantity.',true);
+            return;
+          }
+          busy=true;button.disabled=true;button.textContent='Submitting simulated purchase…';
+          try{
+            const {data:purchase,error:insertError}=await db.from('purchase_requests').insert({
+              user_id:session.user.id,
+              payment_method:'simulated_test',
+              network:'solana',
+              payment_asset:'SOL',
+              amount:0,
+              requested_tag_amount:tagAmount,
+              token_amount:null,
+              is_simulated:true,
+              status:'pending'
+            }).select('id,amount,fee_amount,total_amount,requested_tag_amount').single();
+            if(insertError)throw insertError;
+            paymentCompleted=true;
+            say('Simulated purchase submitted successfully. Amount: '+fmt(purchase.amount)+' SOL · 1% fee: '+fmt(purchase.fee_amount)+' SOL · Total: '+fmt(purchase.total_amount)+' SOL. No SOL was sent. Your TAG credit is awaiting admin approval.');
+            button.textContent='Test purchase submitted · awaiting approval';
+          }catch(e){
+            say(e?.message||'Could not submit the simulated test purchase.',true);
+            button.textContent='Connected · Buy TAG';
+          }finally{busy=false;calculate();}
           return;
         }
         if(pendingVerification){
