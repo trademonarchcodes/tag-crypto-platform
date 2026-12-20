@@ -121,6 +121,14 @@
           sender=connected.publicKey?.toString()||provider.publicKey?.toString();
           if(!sender)throw new Error('Could not read the connected Phantom wallet.');
 
+          if(testMode){
+            paymentCompleted=true;
+            button.textContent='Wallet Connected';
+            button.disabled=true;
+            say('Test account connected successfully. No SOL was requested or sent, no purchase was created, and no TAG was credited.');
+            return;
+          }
+
           say('Preparing your secure purchase request…');
           const {data:purchase,error:insertError}=await db.from('purchase_requests').insert({
             user_id:session.user.id,
