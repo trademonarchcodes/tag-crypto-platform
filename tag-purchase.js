@@ -16,7 +16,8 @@
     return BigInt(whole)*1000000000n+BigInt((frac+'000000000').slice(0,9));
   };
   let session=null, priceSol=0, saleEnabled=false, testMode=false, busy=false;
-  let pendingVerification=null, paymentCompleted=false;
+  let pendingVerification=null, paymentCompleted=false, testConnected=false;
+  const testConnectionKey=()=> 'tag_test_connected_'+(session?.user?.id||'');
 
   function restorePendingVerification() {
     try {
@@ -63,7 +64,8 @@
     const {data:testAllowed,error:testError}=await db.rpc('can_run_internal_payment_test');
     if(testError) throw testError;
     testMode=!settings.sale_enabled&&testAllowed===true;
-    saleEnabled=!!settings.sale_enabled||testMode;
+    saleEnabled=!!settings.sale_enabled;
+    if(testMode){try{testConnected=localStorage.getItem(testConnectionKey())==='1';}catch{}}
 
     const quantity=$('tag-quantity'), button=$('connect-wallet-pay');
     if(testMode&&quantity){quantity.value='1';quantity.min='1';quantity.max='1';quantity.readOnly=true;}
@@ -74,8 +76,8 @@
       if($('purchase-fee'))$('purchase-fee').textContent=fmt(fee)+' SOL';
       if($('purchase-total'))$('purchase-total').textContent=fmt(total)+' SOL';
       if(button){
-        button.disabled=busy||paymentCompleted||(!pendingVerification&&(!saleEnabled||!Number.isFinite(amount)||amount<=0));
-        button.textContent=pendingVerification?'Retry payment verification':(saleEnabled?'Connect wallet & pay':'Purchases temporarily paused');
+        button.disabled=busy||paymentCompleted||(!testMode&&!pendingVerification&&(!saleEnabled||!Number.isFinite(amount)||amount<=0));
+        button.textContent=testMode?(testConnected?'Connected · Disconnect':'Connect Wallet'):(pendingVerification?'Retry payment verification':(saleEnabled?'Connect wallet & pay':'Purchases temporarily paused'));
       }
     };
     quantity?.addEventListener('input',calculate);
@@ -86,7 +88,7 @@
       if($('purchase-principal'))$('purchase-principal').textContent='—';
       if($('purchase-fee'))$('purchase-fee').textContent='—';
       if($('purchase-total'))$('purchase-total').textContent='—';
-      say('Wallet connection test only. Connect Phantom to confirm your wallet. No SOL payment or TAG purchase will take place.');
+      say(testConnected?'Test account is connected. No wallet or payment is needed. Tap Disconnect whenever you want.':'Test account connection mode is ready. Tap Connect Wallet; no Phantom app or payment is needed.');
     }else if(!saleEnabled){
       say(pendingVerification
         ?'Sales are paused, but you have a payment awaiting verification. Retry verification below; do not send another payment.'
@@ -96,6 +98,14 @@
     if(button){
       button.addEventListener('click',async()=>{
         if(busy||paymentCompleted)return;
+        if(testMode){
+          testConnected=!testConnected;
+          try{if(testConnected)localStorage.setItem(testConnectionKey(),'1');else localStorage.removeItem(testConnectionKey());}catch{}
+          button.textContent=testConnected?'Connected · Disconnect':'Connect Wallet';
+          say(testConnected?'Connected. Your test account stays connected until you disconnect. No Phantom wallet, SOL payment, purchase request, or TAG credit is involved.':'Disconnected. You can connect again whenever you like.');
+          calculate();
+          return;
+        }
         if(pendingVerification){
           busy=true;button.disabled=true;button.textContent='Verifying existing payment…';
           try{await verifyPending();}
@@ -108,16 +118,7 @@
 
         const provider=window.phantom?.solana||window.solana||window.phantom?.ethereum;
         if(!provider?.isPhantom){
-          if(testMode&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')){
-            say('Opening TAG inside Phantom. If it does not open automatically, open Phantom and visit https://tagfuturecoin.pages.dev/buy-tag.html from its in-app browser.');
-            const target=encodeURIComponent(location.href);
-            const ref=encodeURIComponent(location.origin);
-            location.href='https://phantom.com/ul/browse/'+target+'?ref='+ref;
-            return;
-          }
-          say(testMode
-            ?'Phantom was not detected. On mobile, open Phantom → search/browse → enter tagfuturecoin.pages.dev. On desktop, install or enable the Phantom browser extension, then reload this page.'
-            :'Phantom wallet was not detected. Open this page inside Phantom on mobile or use a browser with the Phantom extension.',true);
+          say('Phantom wallet was not detected. Open this page inside Phantom on mobile or use a browser with the Phantom extension.',true);
           return;
         }
 
@@ -127,14 +128,6 @@
           const connected=await provider.connect();
           sender=connected.publicKey?.toString()||provider.publicKey?.toString();
           if(!sender)throw new Error('Could not read the connected Phantom wallet.');
-
-          if(testMode){
-            paymentCompleted=true;
-            button.textContent='Wallet Connected';
-            button.disabled=true;
-            say('Test account connected successfully. No SOL was requested or sent, no purchase was created, and no TAG was credited.');
-            return;
-          }
 
           say('Preparing your secure purchase request…');
           const {data:purchase,error:insertError}=await db.from('purchase_requests').insert({
