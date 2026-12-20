@@ -15,8 +15,9 @@
     const s=String(value);
     if(!/^\d+(\.\d+)?$/.test(s)) throw new Error('Invalid payment amount.');
     const [whole,fraction='']=s.split('.');
-    if(fraction.length>decimals) throw new Error('Amount has too many decimal places.');
-    return BigInt(whole)*(10n**BigInt(decimals))+BigInt((fraction+'0'.repeat(decimals)).slice(0,decimals));
+    const normalized=fraction.replace(/0+$/,'');
+    if(normalized.length>decimals) throw new Error('Amount has too many decimal places.');
+    return BigInt(whole)*(10n**BigInt(decimals))+BigInt((normalized+'0'.repeat(decimals)).slice(0,decimals));
   };
   const trim = value => Number(value).toFixed(9).replace(/\.0+$|(?<=\.[0-9]*?)0+$/g,'').replace(/\.$/,'');
   let session=null,priceSol=0,priceUsd=0,saleEnabled=false,testMode=false,busy=false;
