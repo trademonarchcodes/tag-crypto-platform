@@ -43,3 +43,24 @@
 .price-display-panel{border-color:#d2a85a55;background:radial-gradient(ellipse at 90% 0%,#a65cff23,transparent 55%),linear-gradient(145deg,#21182b,#100d1b)}
 .price-display-panel h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.7px}
 @media(max-width:700px){.member-header{height:68px}.member-page{width:min(100% - 26px,1320px);padding-top:25px;padding-bottom:35px}.page-heading{padding-bottom:16px}.member-greeting{display:inline-block}.release-card,.page-panel{padding:19px}.personal-metrics article:hover{transform:none}.member-bottom-nav a{min-height:56px;font-size:8px}.member-bottom-nav a .nav-symbol{width:24px;height:24px}.member-bottom-nav a .nav-symbol svg{width:19px;height:19px}}
+
+
+/* Dashboard readability refresh: larger, stronger member copy */
+.member-app{font-weight:600}
+.member-app p,.member-app label,.member-app .member-notice,.member-app .member-greeting,.member-app .personal-row,.member-app .page-option small,.member-app .disclosure,.member-app .profile-security,.member-app .page-message{font-size:14px;font-weight:600;line-height:1.75}
+.member-app .page-heading p{font-size:15px;font-weight:600;line-height:1.7}
+.member-app .member-header-user{font-size:13px;font-weight:700}
+.member-app .release-kicker,.member-app .section-kicker{font-size:11px;font-weight:800;letter-spacing:1.25px}
+.member-app .release-card h2{font-weight:800}
+.member-app .page-panel h2{font-size:22px;font-weight:800}
+.member-app .personal-metrics article span{font-size:13px;font-weight:700;color:#c8bdd4;line-height:1.5}
+.member-app .personal-metrics article strong{font-weight:800}
+.member-app .personal-metrics article small{font-size:12px;font-weight:600;color:#b3a8c0;line-height:1.5}
+.member-app .personal-table th{font-size:11px;font-weight:800;color:#c7b8d5}
+.member-app .personal-table td{font-size:13px;font-weight:650;color:#f0e8f7}
+.member-app .personal-form label{font-size:14px;font-weight:750}
+.member-app .personal-form input{font-size:15px;font-weight:700}
+.member-app .member-bottom-nav a{font-size:11px;font-weight:800}
+.member-app .member-bottom-nav a .nav-symbol{font-weight:800}
+.member-app .personal-row strong{font-size:13px;font-weight:800}
+@media(max-width:700px){.member-app p,.member-app label,.member-app .member-notice,.member-app .member-greeting,.member-app .personal-row,.member-app .page-option small,.member-app .disclosure,.member-app .profile-security,.member-app .page-message{font-size:13px}.member-app .personal-table td{font-size:12px}.member-app .member-bottom-nav a{font-size:10px}}
