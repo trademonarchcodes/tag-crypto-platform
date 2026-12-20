@@ -10,8 +10,8 @@ function renderMembers(){
  const body=$('member-admin-rows');if(!body)return;body.replaceChildren();
  const q=($('member-search')?.value||'').trim().toLowerCase();
  const rows=members.filter(m=>(m.full_name||'').toLowerCase().includes(q)||(m.email||'').toLowerCase().includes(q)||(internalTestIds.has(m.id)&&'internal test'.includes(q)));
- if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,q?'No matching members.':'No member profiles found.');td.colSpan=4;body.append(tr);return;}
- rows.forEach(m=>{const tr=document.createElement('tr');cell(tr,m.full_name||'Member');cell(tr,m.email);cell(tr,date(m.created_at));cell(tr,String(m.id||'').slice(0,8)+'…');body.append(tr);});
+ if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,q?'No matching members.':'No member profiles found.');td.colSpan=5;body.append(tr);return;}
+ rows.forEach(m=>{const tr=document.createElement('tr');cell(tr,m.full_name||'Member');cell(tr,m.email);const kind=cell(tr,internalTestIds.has(m.id)?'Internal test':'Member');if(internalTestIds.has(m.id))kind.className='admin-state pending';cell(tr,date(m.created_at));cell(tr,String(m.id||'').slice(0,8)+'…');body.append(tr);});
 }
 function renderPurchases(){
  const body=$('purchase-admin-rows');if(!body)return;body.replaceChildren();
@@ -80,16 +80,19 @@ async function load(){
  status('Loading secure platform records…');
  const needsMembers=!!$('member-admin-rows')||!!$('member-count');
  const needsPurchases=!!$('purchase-admin-rows')||!!$('pending-total');
+ const {data:testIds,error:testError}=await db.rpc('admin_internal_test_user_ids');if(testError)throw testError;internalTestIds=new Set((testIds||[]).map(String));
  const requests=[];
  if(needsMembers)requests.push(db.from('profiles').select('id,full_name,email,created_at').order('created_at',{ascending:false}).limit(500));
  if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,status,created_at').order('created_at',{ascending:false}).limit(500));
  const results=await Promise.all(requests);let i=0;
  if(needsMembers){const r=results[i++];if(r.error)throw r.error;members=r.data||[];}
  if(needsPurchases){const r=results[i++];if(r.error)throw r.error;purchases=r.data||[];}
- if($('member-count'))$('member-count').textContent=fmt(members.length);
- if($('pending-total'))$('pending-total').textContent=fmt(purchases.filter(r=>r.status==='pending').length);
- if($('approved-total')){const sums={};purchases.filter(r=>r.status==='approved').forEach(r=>{const a=r.payment_asset||'Unknown';sums[a]=(sums[a]||0)+Number(r.amount||0);});$('approved-total').textContent=Object.keys(sums).length?Object.entries(sums).map(([a,n])=>fmt(n)+' '+a).join(' · '):'0';}
- if($('tag-total'))$('tag-total').textContent=fmt(purchases.filter(r=>r.status==='approved').reduce((s,r)=>s+Number(r.token_amount||0),0));
+ const genuineMembers=members.filter(m=>!internalTestIds.has(m.id));const genuinePurchases=purchases.filter(r=>!internalTestIds.has(r.user_id));
+ if($('member-count'))$('member-count').textContent=fmt(genuineMembers.length);
+ if($('internal-test-count'))$('internal-test-count').textContent=fmt(internalTestIds.size);
+ if($('pending-total'))$('pending-total').textContent=fmt(genuinePurchases.filter(r=>r.status==='pending').length);
+ if($('approved-total')){const sums={};genuinePurchases.filter(r=>r.status==='approved').forEach(r=>{const a=r.payment_asset||'Unknown';sums[a]=(sums[a]||0)+Number(r.amount||0);});$('approved-total').textContent=Object.keys(sums).length?Object.entries(sums).map(([a,n])=>fmt(n)+' '+a).join(' · '):'0';}
+ if($('tag-total'))$('tag-total').textContent=fmt(genuinePurchases.filter(r=>r.status==='approved').reduce((s,r)=>s+Number(r.token_amount||0),0));
  renderMembers();renderPurchases();status('Records loaded · '+new Date().toLocaleTimeString());
 }
 try{
