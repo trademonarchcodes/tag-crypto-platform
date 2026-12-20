@@ -84,5 +84,6 @@ try{
  $('member-search')?.addEventListener('input',renderMembers);$('purchase-search')?.addEventListener('input',renderPurchases);$('purchase-filter')?.addEventListener('change',renderPurchases);
  $('admin-refresh')?.addEventListener('click',async()=>{try{await load();}catch(e){status(e.message||'Refresh failed.');}});
  await load();
+ await loadTokenPricing();
 }catch(e){console.error('[TAG admin]',e);status(e.message||'Admin page could not load.');}
 })();
