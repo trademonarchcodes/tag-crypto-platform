@@ -39,34 +39,7 @@ async function loadTokenPricing(){
   if(error)throw error;
   $('price-usd').value=Number(data.price_usd_per_tag).toFixed(2);
   $('price-sol').value=Number(data.price_sol_per_tag).toFixed(9);
-  $('pricing-current-display').textContent='
- status('Loading secure platform records…');
- const needsMembers=!!$('member-admin-rows')||!!$('member-count');
- const needsPurchases=!!$('purchase-admin-rows')||!!$('pending-total');
- const requests=[];
- if(needsMembers)requests.push(db.from('profiles').select('id,full_name,email,created_at').order('created_at',{ascending:false}).limit(500));
- if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,amount,payment_asset,token_amount,transaction_reference,status,created_at').order('created_at',{ascending:false}).limit(500));
- const results=await Promise.all(requests);let i=0;
- if(needsMembers){const r=results[i++];if(r.error)throw r.error;members=r.data||[];}
- if(needsPurchases){const r=results[i++];if(r.error)throw r.error;purchases=r.data||[];}
- if($('member-count'))$('member-count').textContent=fmt(members.length);
- if($('pending-total'))$('pending-total').textContent=fmt(purchases.filter(r=>r.status==='pending').length);
- if($('approved-total')){const sums={};purchases.filter(r=>r.status==='approved').forEach(r=>{const a=r.payment_asset||'Unknown';sums[a]=(sums[a]||0)+Number(r.amount||0);});$('approved-total').textContent=Object.keys(sums).length?Object.entries(sums).map(([a,n])=>fmt(n)+' '+a).join(' · '):'0';}
- if($('tag-total'))$('tag-total').textContent=fmt(purchases.filter(r=>r.status==='approved').reduce((s,r)=>s+Number(r.token_amount||0),0));
- renderMembers();renderPurchases();status('Records loaded · '+new Date().toLocaleTimeString());
-}
-try{
- if(!db)throw new Error('Secure account service unavailable. Refresh and try again.');
- const {data:{session:s},error}=await db.auth.getSession();if(error)throw error;if(!s){location.replace('login.html');return;}
- const {data:roles,error:re}=await db.from('user_roles').select('role').eq('user_id',s.user.id);
- if(re||!roles?.some(x=>x.role==='admin')){await db.auth.signOut();location.replace('login.html');return;}
- session=s;if($('admin-email'))$('admin-email').textContent=s.user.email||'Administrator';
- $('member-search')?.addEventListener('input',renderMembers);$('purchase-search')?.addEventListener('input',renderPurchases);$('purchase-filter')?.addEventListener('change',renderPurchases);
- $('admin-refresh')?.addEventListener('click',async()=>{try{await load();}catch(e){status(e.message||'Refresh failed.');}});
- await load();
- await loadTokenPricing();
-}catch(e){console.error('[TAG admin]',e);status(e.message||'Admin page could not load.');}
-})();+Number(data.price_usd_per_tag).toFixed(2)+' USD · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
+  $('pricing-current-display').textContent='$'+Number(data.price_usd_per_tag).toFixed(2)+' USD · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
   note.textContent='Loaded · last updated '+new Date(data.updated_at).toLocaleString()+(data.sale_enabled?' · sale enabled':' · sale remains disabled');
  }catch(e){note.textContent=e.message||'Could not load pricing.';}
  form.addEventListener('submit',async event=>{
@@ -80,33 +53,7 @@ try{
    if(error)throw error;
    $('price-usd').value=Number(data.price_usd_per_tag).toFixed(2);
    $('price-sol').value=Number(data.price_sol_per_tag).toFixed(9);
-   $('pricing-current-display').textContent='
- status('Loading secure platform records…');
- const needsMembers=!!$('member-admin-rows')||!!$('member-count');
- const needsPurchases=!!$('purchase-admin-rows')||!!$('pending-total');
- const requests=[];
- if(needsMembers)requests.push(db.from('profiles').select('id,full_name,email,created_at').order('created_at',{ascending:false}).limit(500));
- if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,amount,payment_asset,token_amount,transaction_reference,status,created_at').order('created_at',{ascending:false}).limit(500));
- const results=await Promise.all(requests);let i=0;
- if(needsMembers){const r=results[i++];if(r.error)throw r.error;members=r.data||[];}
- if(needsPurchases){const r=results[i++];if(r.error)throw r.error;purchases=r.data||[];}
- if($('member-count'))$('member-count').textContent=fmt(members.length);
- if($('pending-total'))$('pending-total').textContent=fmt(purchases.filter(r=>r.status==='pending').length);
- if($('approved-total')){const sums={};purchases.filter(r=>r.status==='approved').forEach(r=>{const a=r.payment_asset||'Unknown';sums[a]=(sums[a]||0)+Number(r.amount||0);});$('approved-total').textContent=Object.keys(sums).length?Object.entries(sums).map(([a,n])=>fmt(n)+' '+a).join(' · '):'0';}
- if($('tag-total'))$('tag-total').textContent=fmt(purchases.filter(r=>r.status==='approved').reduce((s,r)=>s+Number(r.token_amount||0),0));
- renderMembers();renderPurchases();status('Records loaded · '+new Date().toLocaleTimeString());
-}
-try{
- if(!db)throw new Error('Secure account service unavailable. Refresh and try again.');
- const {data:{session:s},error}=await db.auth.getSession();if(error)throw error;if(!s){location.replace('login.html');return;}
- const {data:roles,error:re}=await db.from('user_roles').select('role').eq('user_id',s.user.id);
- if(re||!roles?.some(x=>x.role==='admin')){await db.auth.signOut();location.replace('login.html');return;}
- session=s;if($('admin-email'))$('admin-email').textContent=s.user.email||'Administrator';
- $('member-search')?.addEventListener('input',renderMembers);$('purchase-search')?.addEventListener('input',renderPurchases);$('purchase-filter')?.addEventListener('change',renderPurchases);
- $('admin-refresh')?.addEventListener('click',async()=>{try{await load();}catch(e){status(e.message||'Refresh failed.');}});
- await load();
-}catch(e){console.error('[TAG admin]',e);status(e.message||'Admin page could not load.');}
-})();+Number(data.price_usd_per_tag).toFixed(2)+' USD · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
+   $('pricing-current-display').textContent='$'+Number(data.price_usd_per_tag).toFixed(2)+' USD · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
    note.textContent='Prices saved successfully. Audit record created. Sale is still disabled.';
   }catch(e){note.textContent=e.message||'Price update failed.';}
   finally{button.disabled=false;}
