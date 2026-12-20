@@ -64,3 +64,23 @@
 .member-app .member-bottom-nav a .nav-symbol{font-weight:800}
 .member-app .personal-row strong{font-size:13px;font-weight:800}
 @media(max-width:700px){.member-app p,.member-app label,.member-app .member-notice,.member-app .member-greeting,.member-app .personal-row,.member-app .page-option small,.member-app .disclosure,.member-app .profile-security,.member-app .page-message{font-size:13px}.member-app .personal-table td{font-size:12px}.member-app .member-bottom-nav a{font-size:10px}}
+
+
+/* Purchase amount mode and asset selector */
+.purchase-builder{display:grid;gap:16px}
+.purchase-mode-toggle,.purchase-asset-toggle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px;border:1px solid #ffffff20;border-radius:14px;background:#090711}
+.purchase-mode-toggle button,.purchase-asset-toggle button{min-height:48px;border:1px solid transparent;border-radius:10px;background:transparent;color:#bdb1ca;font:800 13px var(--font);cursor:pointer;transition:all .18s}
+.purchase-mode-toggle button.active,.purchase-asset-toggle button.active{color:#fff;background:linear-gradient(135deg,#7543a5,#422566);border-color:#c69aff;box-shadow:0 5px 16px #0005,inset 0 1px #ffffff25}
+.tag-payment-choice{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff06}
+.tag-payment-choice[hidden]{display:none}
+.tag-payment-choice>strong{font:800 13px var(--font);color:#eee5f7}
+.purchase-asset-toggle{grid-template-columns:repeat(2,minmax(90px,1fr));width:min(100%,270px);padding:4px}
+.purchase-asset-toggle button{min-height:39px}
+.purchase-amount-input{width:100%;min-height:58px;padding:12px 15px;border:1px solid #b77cff65;border-radius:12px;background:#090711;color:#fff;font:800 23px var(--font);outline:none}
+.purchase-amount-input:focus{border-color:#e1bdff;box-shadow:0 0 0 4px #a65cff22}
+.purchase-total-row{margin-top:4px;padding:15px 13px;border:1px solid #c49aff55;border-radius:12px;background:#a65cff12}
+.purchase-total-row strong{font-size:17px;color:#f2dfff}
+.purchase-builder .wallet-connect-actions{margin:0}
+.purchase-builder .wallet-connect-actions .button{width:100%;min-height:54px;justify-content:center;font-size:15px;font-weight:900}
+.purchase-builder .disclosure{font-size:13px;font-weight:650}
+@media(max-width:520px){.purchase-mode-toggle{gap:4px;padding:4px}.purchase-mode-toggle button{font-size:11px;min-height:46px}.tag-payment-choice{align-items:flex-start;flex-direction:column}.purchase-asset-toggle{width:100%}.purchase-amount-input{font-size:21px}}
