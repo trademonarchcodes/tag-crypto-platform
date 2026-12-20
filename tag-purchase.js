@@ -16,7 +16,7 @@ try{
  $('connect-wallet-pay').addEventListener('click',()=>{
   const v=calc();if(v.n<=0){say('Enter a valid TAG quantity.');return;}
   const uri='solana:'+DESTINATION+'?amount='+v.total.toFixed(9)+'&label=TAG%20Purchase&message=TAG%20purchase%20including%201%25%20fee';
-  say('Opening your Solana wallet. Confirm the total payment there. After sending, return and submit the transaction signature for review.');
+  sessionStorage.setItem('tagPaymentMethod','connected_wallet');say('Opening your Solana wallet. Confirm the total payment there. After sending, return and submit the transaction signature for review.');
   location.href=uri;
  });
  async function submit(method,signature){
@@ -26,7 +26,7 @@ try{
  }
  $('manual-payment-form').addEventListener('submit',async ev=>{
   ev.preventDefault();const b=$('submit-manual-payment'),sig=$('manual-signature').value.trim();if(sig.length<40){say('Enter a valid Solana transaction signature.');return;}
-  b.disabled=true;try{await submit('crypto_transfer',sig);say('Transfer reference submitted. Your request is pending admin verification and approval.');$('manual-signature').value='';}
+  b.disabled=true;try{const method=sessionStorage.getItem('tagPaymentMethod')==='connected_wallet'?'connected_wallet':'crypto_transfer';await submit(method,sig);sessionStorage.removeItem('tagPaymentMethod');say('Transfer reference submitted. Your request is pending admin verification and approval.');$('manual-signature').value='';}
   catch(e){say(e.message||'Could not submit transfer reference.');}finally{b.disabled=false;}
  });
 }catch(e){console.error('[TAG purchase]',e);say(e.message||'Purchase page could not load.');}
