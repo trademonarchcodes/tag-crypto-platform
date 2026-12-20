@@ -2,50 +2,101 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const db = window.tagSupabase;
-  const say = message => { const el = $('purchase-status'); if (el) el.textContent = message; };
-  const fmt = value => Number(value || 0).toFixed(6);
-
+  const DESTINATION = '7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU';
+  const say = (message, error=false) => { const el=$('purchase-status'); if(el){el.textContent=message;el.dataset.state=error?'error':'ok';} };
+  const fmt = value => Number(value || 0).toFixed(9);
+  const toLamports = value => {
+    const s=String(value);
+    if(!/^\d+(\.\d{1,9})?$/.test(s)) throw new Error('Invalid SOL total. Please contact support.');
+    const [whole,frac='']=s.split('.');
+    return BigInt(whole)*1000000000n+BigInt((frac+'000000000').slice(0,9));
+  };
+  let session=null, priceSol=0, saleEnabled=false, busy=false;
   try {
-    if (!db) throw new Error('Secure account service is unavailable. Refresh and try again.');
-    const { data: { session }, error: sessionError } = await db.auth.getSession();
-    if (sessionError) throw sessionError;
-    if (!session) { location.replace('login.html'); return; }
-
-    const { data: settings, error } = await db
-      .from('token_settings')
-      .select('price_sol_per_tag,sale_enabled')
-      .eq('setting_key', 'current')
-      .single();
-    if (error) throw error;
-
-    const priceSol = Number(settings.price_sol_per_tag || 0);
-    const quantity = $('tag-quantity');
-    const button = $('connect-wallet-pay');
-    const status = $('purchase-status');
-
-    const calculate = () => {
-      const amount = Math.max(0, Number(quantity?.value || 0));
-      const principal = amount * priceSol;
-      const fee = principal * 0.01;
-      const total = principal + fee;
-      if ($('purchase-principal')) $('purchase-principal').textContent = fmt(principal) + ' SOL';
-      if ($('purchase-fee')) $('purchase-fee').textContent = fmt(fee) + ' SOL';
-      if ($('purchase-total')) $('purchase-total').textContent = fmt(total) + ' SOL';
+    if(!db) throw new Error('Secure account service is unavailable. Refresh and try again.');
+    const {data:{session:current},error:sessionError}=await db.auth.getSession();
+    if(sessionError) throw sessionError;
+    if(!current){location.replace('login.html');return;}
+    session=current;
+    const {data:settings,error}=await db.from('token_settings').select('price_sol_per_tag,sale_enabled').eq('setting_key','current').single();
+    if(error) throw error;
+    priceSol=Number(settings.price_sol_per_tag||0);
+    saleEnabled=!!settings.sale_enabled;
+    const quantity=$('tag-quantity'), button=$('connect-wallet-pay');
+    const calculate=()=>{
+      const amount=Math.max(0,Number(quantity?.value||0));
+      const principal=amount*priceSol, fee=principal*.01, total=principal+fee;
+      if($('purchase-principal'))$('purchase-principal').textContent=fmt(principal)+' SOL';
+      if($('purchase-fee'))$('purchase-fee').textContent=fmt(fee)+' SOL';
+      if($('purchase-total'))$('purchase-total').textContent=fmt(total)+' SOL';
+      if(button)button.disabled=!saleEnabled||busy||!Number.isFinite(amount)||amount<=0;
     };
-
-    quantity?.addEventListener('input', calculate);
+    quantity?.addEventListener('input',calculate);
     calculate();
-
-    if (button) {
-      button.disabled = true;
-      button.setAttribute('aria-disabled', 'true');
-      button.textContent = 'Purchases temporarily paused';
+    if(!saleEnabled){
+      if(button){button.disabled=true;button.setAttribute('aria-disabled','true');button.textContent='Purchases temporarily paused';}
+      say('Purchases are temporarily paused. Do not send SOL or submit a payment. Your member account remains active.');
+      return;
     }
-    if (status) status.textContent = settings.sale_enabled
-      ? 'Purchases are not yet available through this page. TAG will reopen payments after the token and wallet verification flow have passed testing.'
-      : 'Purchases are temporarily paused. Do not send SOL or submit a payment. Your member account remains active.';
-  } catch (error) {
-    console.error('[TAG purchase page]', error);
-    say(error?.message || 'Could not load the purchase information.');
+    if(button){
+      button.textContent='Connect wallet & pay';
+      button.addEventListener('click',async()=>{
+        if(busy)return;
+        const tagAmount=Number(quantity?.value);
+        if(!Number.isFinite(tagAmount)||tagAmount<=0||!Number.isInteger(tagAmount)){say('Enter a whole-number TAG amount greater than zero.',true);return;}
+        const provider=window.phantom?.solana;
+        if(!provider?.isPhantom){say('Phantom wallet was not detected. Open this page in a browser with Phantom installed.',true);return;}
+        busy=true;calculate();button.textContent='Connecting wallet…';
+        let purchaseId=null, signature=null;
+        try{
+          const connected=await provider.connect();
+          const sender=connected.publicKey?.toString()||provider.publicKey?.toString();
+          if(!sender)throw new Error('Could not read the connected Phantom wallet.');
+          say('Preparing your secure purchase request…');
+          const {data:purchase,error:insertError}=await db.from('purchase_requests').insert({
+            user_id:session.user.id,payment_method:'connected_wallet',network:'solana',payment_asset:'SOL',
+            amount:0.000000001,requested_tag_amount:tagAmount,token_amount:null,status:'pending'
+          }).select('id,total_amount,amount,fee_amount').single();
+          if(insertError)throw insertError;
+          purchaseId=purchase.id;
+          const totalLamports=toLamports(purchase.total_amount);
+          const solana=window.solanaWeb3;
+          if(!solana)throw new Error('Solana transaction library did not load. Your request was created but no payment was sent.');
+          const connection=new solana.Connection(solana.clusterApiUrl('mainnet-beta'),'confirmed');
+          const latest=await connection.getLatestBlockhash('confirmed');
+          const transaction=new solana.Transaction({
+            feePayer:provider.publicKey,
+            recentBlockhash:latest.blockhash
+          }).add(solana.SystemProgram.transfer({
+            fromPubkey:provider.publicKey,
+            toPubkey:new solana.PublicKey(DESTINATION),
+            lamports:Number(totalLamports)
+          }));
+          say('Review the SOL transfer in Phantom. Confirm only if the amount is correct.');
+          const sent=await provider.signAndSendTransaction(transaction);
+          signature=typeof sent==='string'?sent:sent.signature;
+          if(!signature)throw new Error('Phantom did not return a transaction signature.');
+          say('Payment submitted. Waiting for independent Solana verification…');
+          const {data:verification,error:verifyError}=await db.functions.invoke('verify-solana-payment',{
+            body:{purchase_id:purchaseId,signature,sender_wallet:sender}
+          });
+          if(verifyError)throw verifyError;
+          if(!verification?.verified)throw new Error(verification?.error||'The payment has not been verified yet.');
+          say('Payment verified on Solana. Your TAG credit is now awaiting administrator review. Transaction: '+signature);
+          button.textContent='Payment verified · awaiting review';
+        }catch(e){
+          console.error('[TAG payment]',e);
+          const message=e?.message||'Payment could not be completed.';
+          if(signature){
+            say(message+' Your transaction signature is '+signature+'. Do not pay again; contact support with this signature.',true);
+          }else{
+            say(message+(purchaseId?' Your purchase request is saved; no confirmed payment was recorded.':'') ,true);
+          }
+        }finally{busy=false;if(!signature){button.textContent='Connect wallet & pay';calculate();}}
+      });
+    }
+  }catch(error){
+    console.error('[TAG purchase page]',error);
+    say(error?.message||'Could not load purchase information.',true);
   }
 })();
