@@ -76,8 +76,8 @@
       if($('purchase-fee'))$('purchase-fee').textContent=fmt(fee)+' SOL';
       if($('purchase-total'))$('purchase-total').textContent=fmt(total)+' SOL';
       if(button){
-        button.disabled=busy||paymentCompleted||(!testMode&&!pendingVerification&&(!saleEnabled||!Number.isFinite(amount)||amount<=0));
-        button.textContent=testMode?(paymentCompleted?'Test purchase submitted · awaiting approval':(testConnected?'Connected · Buy TAG':'Connect Wallet')):(pendingVerification?'Retry payment verification':(saleEnabled?'Connect wallet & pay':'Purchases temporarily paused'));
+        button.disabled=busy||(paymentCompleted&&!testMode)||(!testMode&&!pendingVerification&&(!saleEnabled||!Number.isFinite(amount)||amount<=0));
+        button.textContent=testMode?(paymentCompleted?(testConnected?'Purchase submitted · Disconnect':'Purchase submitted · Connect'):(testConnected?'Connected · Buy TAG':'Connect Wallet')):(pendingVerification?'Retry payment verification':(saleEnabled?'Connect wallet & pay':'Purchases temporarily paused'));
       }
     };
     quantity?.addEventListener('input',calculate);
@@ -95,6 +95,13 @@
       button.addEventListener('click',async()=>{
         if(busy||paymentCompleted)return;
         if(testMode){
+          if(paymentCompleted){
+            testConnected=!testConnected;
+            try{if(testConnected)localStorage.setItem(testConnectionKey(),'1');else localStorage.removeItem(testConnectionKey());}catch{}
+            say(testConnected?'Purchase remains submitted for admin approval. Test session connected.':'Test session disconnected. The submitted simulated purchase remains awaiting admin approval.');
+            calculate();
+            return;
+          }
           if(!testConnected){
             testConnected=true;
             try{localStorage.setItem(testConnectionKey(),'1');}catch{}
