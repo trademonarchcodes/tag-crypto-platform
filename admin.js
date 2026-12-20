@@ -71,7 +71,7 @@ async function loadTokenPricing(){
    $('price-usd').value=Number(data.price_usd_per_tag).toFixed(2);
    $('price-sol').value=Number(data.price_sol_per_tag).toFixed(9);
    $('pricing-current-display').textContent='$'+Number(data.price_usd_per_tag).toFixed(2)+' USD · '+Number(data.price_sol_per_tag).toFixed(9)+' SOL per TAG';
-   note.textContent='Prices saved successfully. Audit record created. Sale is still disabled.';
+   note.textContent='Prices saved successfully. Audit record created. Sale status is unchanged.';
   }catch(e){note.textContent=e.message||'Price update failed.';}
   finally{button.disabled=false;}
  });
