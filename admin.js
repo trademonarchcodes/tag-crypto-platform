@@ -16,16 +16,33 @@ function renderMembers(){
 function renderPurchases(){
  const body=$('purchase-admin-rows');if(!body)return;body.replaceChildren();
  const q=($('purchase-search')?.value||'').trim().toLowerCase(),filter=$('purchase-filter')?.value||'all';
- const rows=purchases.filter(r=>(filter==='all'||r.status===filter)&&[r.user_id,r.payment_method,r.amount,r.payment_asset,r.transaction_reference,r.status].some(v=>String(v??'').toLowerCase().includes(q)));
- if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,purchases.length?'No submissions match this filter.':'No purchase submissions received.');td.colSpan=8;body.append(tr);return;}
+ const rows=purchases.filter(r=>(filter==='all'||r.status===filter)&&[r.user_id,r.payment_method,r.amount,r.fee_amount,r.total_amount,r.payment_asset,r.transaction_reference,r.status].some(v=>String(v??'').toLowerCase().includes(q)));
+ if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,purchases.length?'No submissions match this filter.':'No purchase submissions received.');td.colSpan=11;body.append(tr);return;}
  rows.forEach(r=>{
-  const tr=document.createElement('tr');cell(tr,String(r.user_id||'').slice(0,8)+'…');cell(tr,date(r.created_at));cell(tr,r.payment_method);cell(tr,fmt(r.amount));cell(tr,r.payment_asset);cell(tr,r.transaction_reference);
-  const st=cell(tr,r.status||'unknown');st.className='admin-state '+(r.status||'unknown');const actions=cell(tr,'');actions.className='admin-actions';
+  const tr=document.createElement('tr');
+  cell(tr,String(r.user_id||'').slice(0,8)+'…');cell(tr,date(r.created_at));cell(tr,r.payment_method);
+  cell(tr,fmt(r.amount)+' SOL');cell(tr,fmt(r.fee_amount??(Number(r.amount||0)*.01))+' SOL');
+  cell(tr,fmt(r.total_amount??(Number(r.amount||0)*1.01))+' SOL');cell(tr,r.token_amount==null?'Pending approval':fmt(r.token_amount)+' TAG');
+  cell(tr,r.payment_asset);cell(tr,r.transaction_reference);
+  const st=cell(tr,r.status||'unknown');st.className='admin-state '+(r.status||'unknown');
+  const actions=cell(tr,'');actions.className='admin-actions';
   if(r.status==='pending')for(const next of ['approved','rejected']){
-   const b=document.createElement('button');b.type='button';b.className=next==='approved'?'admin-approve':'admin-reject';b.textContent=next==='approved'?'Approve':'Reject';
-   b.addEventListener('click',async()=>{if(!confirm(next==='approved'?'Approve this internal record only? Verify the payment on-chain first. No funds or tokens are moved.':'Reject this purchase request?'))return;b.disabled=true;
-    try{const {data,error}=await db.from('purchase_requests').update({status:next,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq('id',r.id).eq('status','pending').select('id');if(error)throw error;if(!data?.length)throw new Error('No record changed. It may already have been reviewed.');r.status=next;await load();const msg=$('admin-message');if(msg)msg.textContent='Internal request status updated: '+next+'.';}
-    catch(e){const msg=$('admin-message');if(msg)msg.textContent=e.message||'Could not update request.';b.disabled=false;}
+   const b=document.createElement('button');b.type='button';b.className=next==='approved'?'admin-approve':'admin-reject';b.textContent=next==='approved'?'Approve & credit':'Reject';
+   b.addEventListener('click',async()=>{
+    const prompt=next==='approved'
+      ?'Have you verified this transaction on Solana and confirmed that the total includes the 1% fee? Approval will credit the member’s internal TAG dashboard balance.'
+      :'Reject this purchase request?';
+    if(!confirm(prompt))return;b.disabled=true;
+    try{
+     if(next==='approved'){
+      const {data,error}=await db.rpc('approve_tag_purchase',{p_purchase_id:r.id});if(error)throw error;
+      await load();const msg=$('admin-message');if(msg)msg.textContent='Approved. '+fmt(data?.tag_credited)+' TAG credited to the member’s internal dashboard wallet. Fee: '+fmt(data?.fee_amount_sol)+' SOL.';
+     }else{
+      const {data,error}=await db.from('purchase_requests').update({status:'rejected',reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq('id',r.id).eq('status','pending').select('id');
+      if(error)throw error;if(!data?.length)throw new Error('No record changed. It may already have been reviewed.');
+      await load();const msg=$('admin-message');if(msg)msg.textContent='Purchase request rejected.';
+     }
+    }catch(e){const msg=$('admin-message');if(msg)msg.textContent=e.message||'Could not update request.';b.disabled=false;}
    });actions.append(b);
   }else actions.textContent='Reviewed';
   body.append(tr);
@@ -65,7 +82,7 @@ async function load(){
  const needsPurchases=!!$('purchase-admin-rows')||!!$('pending-total');
  const requests=[];
  if(needsMembers)requests.push(db.from('profiles').select('id,full_name,email,created_at').order('created_at',{ascending:false}).limit(500));
- if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,amount,payment_asset,token_amount,transaction_reference,status,created_at').order('created_at',{ascending:false}).limit(500));
+ if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,status,created_at').order('created_at',{ascending:false}).limit(500));
  const results=await Promise.all(requests);let i=0;
  if(needsMembers){const r=results[i++];if(r.error)throw r.error;members=r.data||[];}
  if(needsPurchases){const r=results[i++];if(r.error)throw r.error;purchases=r.data||[];}
