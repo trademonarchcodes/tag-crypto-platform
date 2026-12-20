@@ -21,8 +21,8 @@ function renderPurchases(){
  rows.forEach(r=>{
   const tr=document.createElement('tr');
   cell(tr,String(r.user_id||'').slice(0,8)+'…');const classification=cell(tr,internalTestIds.has(r.user_id)?'Internal test':'Member');if(internalTestIds.has(r.user_id))classification.className='admin-state pending';cell(tr,date(r.created_at));cell(tr,r.is_simulated?'SIMULATED TEST · no SOL':r.payment_method);
-  cell(tr,fmt(r.amount)+' SOL');cell(tr,fmt(r.fee_amount??(Number(r.amount||0)*.01))+' SOL');
-  cell(tr,fmt(r.total_amount??(Number(r.amount||0)*1.01))+' SOL');cell(tr,r.token_amount==null?'Pending approval':fmt(r.token_amount)+' TAG');
+  cell(tr,fmt(r.amount)+' '+(r.payment_asset||'—'));cell(tr,fmt(r.fee_amount??(Number(r.amount||0)*.01))+' '+(r.payment_asset||'—'));
+  cell(tr,fmt(r.total_amount??(Number(r.amount||0)*1.01))+' '+(r.payment_asset||'—'));cell(tr,r.token_amount==null?'Pending approval':fmt(r.token_amount)+' TAG');
   cell(tr,r.payment_asset);cell(tr,r.transaction_reference);
   const chain=cell(tr,r.is_simulated?'Simulated · no on-chain payment':(r.chain_verified_at?'Verified · slot '+(r.chain_slot??'—'):'Not verified'));chain.className='admin-state '+((r.chain_verified_at||r.is_simulated)?'approved':'pending');
   const st=cell(tr,r.status||'unknown');st.className='admin-state '+(r.status||'unknown');
@@ -32,13 +32,13 @@ function renderPurchases(){
    if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated){b.disabled=true;b.title='Server-side Solana verification is required before approval.';}
    b.addEventListener('click',async()=>{
     const prompt=next==='approved'
-      ?(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'Have you verified this transaction on Solana and confirmed that the total includes the 1% fee? Approval will credit the member’s internal TAG dashboard balance.')
+      ?(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'The server has verified this '+r.payment_asset+' transfer on Solana. Confirm the 1% fee and purchase amount before approving. Approval will credit the member’s internal TAG dashboard balance.')
       :'Reject this purchase request?';
     if(!confirm(prompt))return;b.disabled=true;
     try{
      if(next==='approved'){
       const {data,error}=await db.rpc('approve_tag_purchase',{p_purchase_id:r.id});if(error)throw error;
-      await load();const msg=$('admin-message');if(msg)msg.textContent='Approved. '+fmt(data?.tag_credited)+' TAG credited to the member’s internal dashboard wallet. Fee: '+fmt(data?.fee_amount_sol)+' SOL.';
+      await load();const msg=$('admin-message');if(msg)msg.textContent='Approved. '+fmt(data?.tag_credited)+' TAG credited to the member’s internal dashboard wallet. Fee: '+fmt(data?.fee_amount)+' '+(data?.payment_asset||r.payment_asset)+'.';
      }else{
       const {data,error}=await db.from('purchase_requests').update({status:'rejected',reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq('id',r.id).eq('status','pending').select('id');
       if(error)throw error;if(!data?.length)throw new Error('No record changed. It may already have been reviewed.');
@@ -85,7 +85,7 @@ async function load(){
  const {data:testIds,error:testError}=await db.rpc('admin_internal_test_user_ids');if(testError)throw testError;internalTestIds=new Set((testIds||[]).map(String));
  const requests=[];
  if(needsMembers)requests.push(db.from('profiles').select('id,full_name,email,created_at').order('created_at',{ascending:false}).limit(500));
- if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,is_simulated,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,status,chain_verified_at,chain_slot,created_at').order('created_at',{ascending:false}).limit(500));
+ if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,is_simulated,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,price_usd_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,status,chain_verified_at,chain_slot,chain_amount_lamports,chain_amount_atomic,chain_token_mint,created_at').order('created_at',{ascending:false}).limit(500));
  const results=await Promise.all(requests);let i=0;
  if(needsMembers){const r=results[i++];if(r.error)throw r.error;members=r.data||[];}
  if(needsPurchases){const r=results[i++];if(r.error)throw r.error;purchases=r.data||[];}
