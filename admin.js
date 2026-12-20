@@ -51,11 +51,10 @@ function renderPurchases(){
  });
 }
 async function setupUsdtReceivingAccount(){
- const check=$('check-usdt-account'),create=$('create-usdt-account'),note=$('usdt-account-status');
- if(!check||!create||!note)return;
+ const check=$('check-usdt-account'),note=$('usdt-account-status');
+ if(!check||!note)return;
  const destination='ADrJjkMknMcFocDMey2oEBd8hf8jVSXs2Zg3stgAXHbc';
  const mintAddress='Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
- create.hidden=true;
  const inspect=async()=>{
   const web3=window.solanaWeb3,spl=window.splToken||window.SplToken;
   if(!web3||!spl?.getAssociatedTokenAddressSync)throw new Error('Solana token tools did not load. Refresh and try again.');
