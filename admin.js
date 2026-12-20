@@ -53,49 +53,25 @@ function renderPurchases(){
 async function setupUsdtReceivingAccount(){
  const check=$('check-usdt-account'),create=$('create-usdt-account'),note=$('usdt-account-status');
  if(!check||!create||!note)return;
- const destination='7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU';
+ const destination='ADrJjkMknMcFocDMey2oEBd8hf8jVSXs2Zg3stgAXHbc';
  const mintAddress='Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
- let provider=null,owner=null,ata=null,connection=null,mint=null,spl=null,web3=null;
- const connect=async()=>{
-  provider=window.phantom?.solana||window.solana;
-  if(!provider?.isPhantom)throw new Error('Open this admin page in Phantom or a browser with Phantom installed.');
-  const connected=await provider.connect();
-  owner=connected.publicKey||provider.publicKey;
-  if(!owner||owner.toString()!==destination)throw new Error('The connected wallet is not the locked TAG receiving wallet. No account changes were made.');
-  web3=window.solanaWeb3;spl=window.splToken||window.SplToken;
-  if(!web3||!spl?.getAssociatedTokenAddress||!spl?.createAssociatedTokenAccountInstruction)throw new Error('Solana token tools did not load. Refresh and try again.');
-  connection=new web3.Connection(web3.clusterApiUrl('mainnet-beta'),'confirmed');
-  mint=new web3.PublicKey(mintAddress);
-  ata=await spl.getAssociatedTokenAddress(mint,owner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
- };
+ create.hidden=true;
  const inspect=async()=>{
-  await connect();
+  const web3=window.solanaWeb3,spl=window.splToken||window.SplToken;
+  if(!web3||!spl?.getAssociatedTokenAddressSync)throw new Error('Solana token tools did not load. Refresh and try again.');
+  const connection=new web3.Connection(web3.clusterApiUrl('mainnet-beta'),'confirmed');
+  const owner=new web3.PublicKey(destination),mint=new web3.PublicKey(mintAddress);
+  const ata=spl.getAssociatedTokenAddressSync(mint,owner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
   const info=await connection.getAccountInfo(ata);
-  if(info){note.textContent='USDT receiving account is initialized and ready: '+ata.toString();create.disabled=true;return true;}
-  note.textContent='USDT receiving account is not initialized. Create it with the locked wallet to enable USDT payments.';
-  create.disabled=false;return false;
+  if(!info){note.textContent='The locked Bybit destination has no initialized USDT token account yet. Do not accept USDT payments until Bybit confirms the deposit address is enabled for Solana USDT.';return;}
+  const parsed=spl.unpackAccount(ata,info,spl.TOKEN_PROGRAM_ID);
+  if(!parsed.mint.equals(mint)||!parsed.owner.equals(owner))throw new Error('The destination token account does not match the locked USDT mint and receiving address.');
+  note.textContent='USDT receiving account is initialized and ready. Locked destination: '+destination+' · USDT token account: '+ata.toString();
  };
  check.addEventListener('click',async()=>{
-  check.disabled=true;create.disabled=true;note.textContent='Checking the locked wallet…';
+  check.disabled=true;note.textContent='Checking the locked Bybit USDT receiving account on Solana…';
   try{await inspect();}catch(e){note.textContent=e.message||'Could not check the USDT receiving account.';}
   finally{check.disabled=false;}
- });
- create.addEventListener('click',async()=>{
-  create.disabled=true;check.disabled=true;note.textContent='Preparing the USDT receiving account…';
-  try{
-   await connect();
-   if(await connection.getAccountInfo(ata)){note.textContent='USDT receiving account is already initialized: '+ata.toString();return;}
-   const latest=await connection.getLatestBlockhash('confirmed');
-   const tx=new web3.Transaction({feePayer:owner,recentBlockhash:latest.blockhash})
-    .add(spl.createAssociatedTokenAccountInstruction(owner,ata,owner,mint,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID));
-   note.textContent='Review the small Solana account-rent charge in Phantom and approve only if the wallet is correct.';
-   const sent=await provider.signAndSendTransaction(tx),signature=typeof sent==='string'?sent:sent.signature;
-   if(!signature)throw new Error('Phantom did not return a transaction signature.');
-   await connection.confirmTransaction({signature,blockhash:latest.blockhash,lastValidBlockHeight:latest.lastValidBlockHeight},'confirmed');
-   if(!await connection.getAccountInfo(ata))throw new Error('The transaction confirmed, but the USDT receiving account could not yet be found. Refresh and check again.');
-   note.textContent='USDT receiving account created and ready. Address: '+ata.toString()+' · Transaction: '+signature;
-  }catch(e){note.textContent=e.message||'Could not initialize the USDT receiving account.';}
-  finally{check.disabled=false;create.disabled=true;}
  });
 }
 async function loadTokenPricing(){
