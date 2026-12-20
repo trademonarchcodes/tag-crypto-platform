@@ -2,7 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const db = window.tagSupabase;
-  const DESTINATION = '7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU';
+  const SOL_DESTINATION = '7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU';
+  const USDT_DESTINATION = 'ADrJjkMknMcFocDMey2oEBd8hf8jVSXs2Zg3stgAXHbc';
   const USDT_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
   const USDT_DECIMALS = 6;
   const PENDING_KEY = 'tag_pending_solana_payment';
@@ -166,12 +167,12 @@
           if(v.asset==='USDT'){
             spl=window.splToken||window.SplToken;
             if(!spl?.getAssociatedTokenAddressSync||!spl?.createTransferCheckedInstruction)throw new Error('Solana token tools did not load. No payment was sent.');
-            const mint=new solana.PublicKey(USDT_MINT),owner=provider.publicKey,destinationOwner=new solana.PublicKey(DESTINATION);
+            const mint=new solana.PublicKey(USDT_MINT),owner=provider.publicKey,destinationOwner=new solana.PublicKey(USDT_DESTINATION);
             const sourceAta=spl.getAssociatedTokenAddressSync(mint,owner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
             const destinationAta=spl.getAssociatedTokenAddressSync(mint,destinationOwner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
             const [sourceInfo,destinationInfo]=await Promise.all([connection.getAccountInfo(sourceAta),connection.getAccountInfo(destinationAta)]);
             if(!sourceInfo)throw new Error('Your Phantom wallet does not have a Solana USDT token account. Fund it with official Solana USDT first.');
-            if(!destinationInfo)throw new Error('The TAG USDT receiving token account is not initialized yet. No purchase request or payment was created. Please contact TAG support or choose SOL.');
+            if(!destinationInfo)throw new Error('The USDT receiving token account at the locked Bybit destination is not initialized yet. No purchase request or payment was created. Please contact TAG support or choose SOL.');
             usdtAccounts={mint,owner,sourceAta,destinationAta};
           }
         }
@@ -194,7 +195,7 @@
           const lamports=decimalToAtomic(purchase.total_amount,9);
           if(lamports>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('SOL payment exceeds the safe transaction limit.');
           transaction=new solana.Transaction({feePayer:provider.publicKey,recentBlockhash:latest.blockhash})
-            .add(solana.SystemProgram.transfer({fromPubkey:provider.publicKey,toPubkey:new solana.PublicKey(DESTINATION),lamports:Number(lamports)}));
+            .add(solana.SystemProgram.transfer({fromPubkey:provider.publicKey,toPubkey:new solana.PublicKey(SOL_DESTINATION),lamports:Number(lamports)}));
         }else{
           const {mint,owner,sourceAta,destinationAta}=usdtAccounts;
           const atomic=decimalToAtomic(purchase.total_amount,USDT_DECIMALS);
