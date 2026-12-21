@@ -84,3 +84,19 @@
 .purchase-builder .wallet-connect-actions .button{width:100%;min-height:54px;justify-content:center;font-size:15px;font-weight:900}
 .purchase-builder .disclosure{font-size:13px;font-weight:650}
 @media(max-width:520px){.purchase-mode-toggle{gap:4px;padding:4px}.purchase-mode-toggle button{font-size:11px;min-height:46px}.tag-payment-choice{align-items:flex-start;flex-direction:column}.purchase-asset-toggle{width:100%}.purchase-amount-input{font-size:21px}}
+
+/* Copyable SOL and Solana USDT receiving addresses */
+.payment-address-panel{display:grid;gap:14px}
+.payment-address-panel>p{margin:0}
+.copy-address-card{display:grid;gap:12px;padding:17px;border:1px solid #b77cff45;border-radius:14px;background:linear-gradient(145deg,#21182d,#100d1b)}
+.copy-address-heading{display:flex;align-items:center;gap:10px;color:#f5edf9}
+.copy-address-heading strong{font:800 15px var(--font)}
+.asset-chip{display:inline-grid;place-items:center;min-width:48px;height:30px;padding:0 9px;border-radius:8px;font:900 11px var(--font);letter-spacing:.4px}
+.sol-chip{color:#d9c0ff;background:#8d55c533;border:1px solid #b77cff66}
+.usdt-chip{color:#a8f0d0;background:#16845a2b;border:1px solid #42c99566}
+.copy-address-card code{display:block;padding:13px;border:1px solid #ffffff18;border-radius:9px;background:#090711;color:#f2e9fb;font:700 12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.copy-address-button{min-height:46px;padding:10px 15px;border:1px solid #c69aff70;border-radius:10px;background:linear-gradient(135deg,#7543a5,#422566);color:#fff;font:800 13px var(--font);cursor:pointer}
+.copy-address-button:hover{filter:brightness(1.15)}
+.copy-address-button:focus-visible{outline:2px solid #e1bdff;outline-offset:3px}
+.address-warning{padding:12px 14px;border-left:3px solid #d2a85a;border-radius:7px;background:#d2a85a10;color:#e6d7b9!important}
+@media(max-width:520px){.copy-address-card{padding:13px}.copy-address-card code{font-size:11px}.copy-address-button{width:100%}}
