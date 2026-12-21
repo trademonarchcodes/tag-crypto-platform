@@ -4,6 +4,23 @@
 <main class="member-page"><div class="page-heading"><div><span class="section-kicker">YOUR TAG ACCOUNT</span><h1>Buy TAG</h1><p>Choose TAG, SOL or USDT to enter your purchase amount. Pay securely using a connected Solana wallet.</p></div><div class="member-greeting">Welcome, <strong id="member-name">Member</strong></div></div>
 <div id="member-notice" class="member-notice"><strong>TAG purchases are open.</strong> Ordinary members pay in SOL through Phantom. The internal test account uses clearly marked simulated purchases only; no SOL is transferred for test purchases. The internal test account can submit clearly marked simulated purchases for admin approval and TAG dashboard credit. No Phantom wallet or SOL transfer is involved. TAG is pre-launch and no SPL token has been minted.</div>
 <section class="page-panel price-display-panel"><span class="section-kicker">CURRENT TAG PRICE</span><h2 id="member-tag-price">Loading current price…</h2><p id="member-tag-price-updated" class="disclosure">Prices are set by TAG administration.</p></section>
+<section class="page-panel payment-address-panel">
+<span class="section-kicker">DIRECT WALLET TRANSFER</span>
+<h2>Copy a TAG receiving address</h2>
+<p>For manual transfers, select the matching network and asset. Send only SOL to the SOL address, or official USDT on the Solana network to the USDT address.</p>
+<div class="copy-address-card">
+<div class="copy-address-heading"><span class="asset-chip sol-chip">SOL</span><strong>Solana wallet address</strong></div>
+<code id="tag-sol-address">7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU</code>
+<button type="button" class="copy-address-button" data-copy-address="tag-sol-address"><span aria-hidden="true">▣</span> Copy SOL address</button>
+</div>
+<div class="copy-address-card">
+<div class="copy-address-heading"><span class="asset-chip usdt-chip">USDT</span><strong>USDT on Solana address</strong></div>
+<code id="tag-usdt-address">ADrJjkMknMcFocDMey2oEBd8hf8jVSXs2Zg3stgAXHbc</code>
+<button type="button" class="copy-address-button" data-copy-address="tag-usdt-address"><span aria-hidden="true">▣</span> Copy USDT address</button>
+</div>
+<p class="address-warning">Important: USDT must be sent on the Solana network only. Do not send USDT using Ethereum, Tron, or another network. Keep your transaction reference for verification.</p>
+<p id="address-copy-status" class="page-message" role="status" aria-live="polite"></p>
+</section>
 <section class="page-panel purchase-builder">
 <span class="section-kicker">PURCHASE CALCULATOR</span>
 <h2>Choose how you want to enter your purchase</h2>
