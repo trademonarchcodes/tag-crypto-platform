@@ -100,3 +100,5 @@
 .copy-address-button:focus-visible{outline:2px solid #e1bdff;outline-offset:3px}
 .address-warning{padding:12px 14px;border-left:3px solid #d2a85a;border-radius:7px;background:#d2a85a10;color:#e6d7b9!important}
 @media(max-width:520px){.copy-address-card{padding:13px}.copy-address-card code{font-size:11px}.copy-address-button{width:100%}}
+
+.manual-proof-panel{display:grid;gap:13px}.manual-proof-form{display:grid;gap:10px}.manual-proof-form label{color:#d8c9e7;font:750 13px var(--font)}.manual-proof-form input,.manual-proof-form select{width:100%;min-height:48px;padding:11px 13px;border:1px solid #ffffff2b;border-radius:10px;background:#0c0914;color:#fff;font:600 14px var(--font)}.manual-proof-form input[type=file]{padding:9px}.manual-proof-form button{min-height:48px;font-weight:850}.manual-proof-form button:disabled{opacity:.55;cursor:wait}
