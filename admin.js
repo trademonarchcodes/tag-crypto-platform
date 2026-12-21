@@ -128,7 +128,7 @@ async function load(){
  const {data:testIds,error:testError}=await db.rpc('admin_internal_test_user_ids');if(testError)throw testError;internalTestIds=new Set((testIds||[]).map(String));
  const requests=[];
  if(needsMembers)requests.push(db.from('profiles').select('id,full_name,email,created_at').order('created_at',{ascending:false}).limit(500));
- if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,is_simulated,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,price_usd_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,status,chain_verified_at,chain_slot,chain_amount_lamports,chain_amount_atomic,chain_token_mint,created_at').order('created_at',{ascending:false}).limit(500));
+ if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,is_simulated,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,price_usd_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,proof_path,sender_wallet,status,chain_verified_at,chain_slot,chain_amount_lamports,chain_amount_atomic,chain_token_mint,created_at').order('created_at',{ascending:false}).limit(500));
  const results=await Promise.all(requests);let i=0;
  if(needsMembers){const r=results[i++];if(r.error)throw r.error;members=r.data||[];}
  if(needsPurchases){const r=results[i++];if(r.error)throw r.error;purchases=r.data||[];}
