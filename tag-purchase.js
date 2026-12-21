@@ -26,6 +26,30 @@
   const input=$('purchase-amount'),button=$('connect-wallet-pay');
   const testConnectionKey=()=> 'tag_test_connected_'+(session?.user?.id||'');
 
+  async function copyReceivingAddress(button){
+    const target=$(button.dataset.copyAddress);
+    const status=$('address-copy-status');
+    if(!target||!status)return;
+    const address=target.textContent.trim();
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(address);
+      else{
+        const field=document.createElement('textarea');
+        field.value=address;field.setAttribute('readonly','');
+        field.style.position='fixed';field.style.opacity='0';
+        document.body.appendChild(field);field.select();
+        const copied=document.execCommand('copy');field.remove();
+        if(!copied)throw new Error('Clipboard access was blocked.');
+      }
+      const original=button.textContent;
+      button.textContent='✓ Address copied';
+      status.textContent='Wallet address copied. Check the asset and network before sending.';
+      window.setTimeout(()=>{button.textContent=original;},2200);
+    }catch(error){
+      status.textContent='Could not copy automatically. Press and hold the address above to copy it.';
+    }
+  }
+
   function restorePending(){
     try{
       const saved=JSON.parse(sessionStorage.getItem(PENDING_KEY)||'null');
@@ -102,6 +126,7 @@
     const {data:{session:current},error:sessionError}=await db.auth.getSession();
     if(sessionError)throw sessionError;if(!current){location.replace('login.html');return;}session=current;
     restorePending();
+    document.querySelectorAll('[data-copy-address]').forEach(b=>b.addEventListener('click',()=>copyReceivingAddress(b)));
     const {data:settings,error}=await db.from('token_settings').select('price_sol_per_tag,price_usd_per_tag,sale_enabled').eq('setting_key','current').single();
     if(error)throw error;
     priceSol=Number(settings.price_sol_per_tag||0);priceUsd=Number(settings.price_usd_per_tag||0);saleEnabled=!!settings.sale_enabled;
