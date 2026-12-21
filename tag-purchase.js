@@ -147,6 +147,49 @@
     }));
     input?.addEventListener('input',calculate);
     paintMode();
+
+    const proofForm=$('manual-proof-form');
+    proofForm?.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const note=$('manual-proof-status'),submit=$('manual-proof-submit'),file=$('manual-payment-proof')?.files?.[0];
+      const asset=$('manual-payment-asset').value,amount=Number($('manual-payment-amount').value);
+      const signature=$('manual-transaction-reference').value.trim(),senderWallet=$('manual-sender-wallet').value.trim();
+      const v=selected();
+      if(testMode){note.textContent='The internal test account uses its simulated purchase flow; no receipt or real transfer is needed.';return;}
+      if(!saleEnabled){note.textContent='Purchases are paused. Do not send funds.';return;}
+      if(!file||file.size>5242880||!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){note.textContent='Choose a JPG, PNG, WEBP or PDF file no larger than 5 MB.';return;}
+      if(!/^[1-9A-HJ-NP-Za-km-z]{80,100}$/.test(signature)){note.textContent='Enter a valid Solana transaction signature.';return;}
+      if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(senderWallet)){note.textContent='Enter the sending Solana wallet address.';return;}
+      const price=asset==='SOL'?priceSol:priceUsd,scale=asset==='SOL'?9:6;
+      if(!Number.isFinite(amount)||amount<=0||!price){note.textContent='Enter the exact amount sent.';return;}
+      const total=Number(amount.toFixed(scale)),principal=Number((total/1.01).toFixed(scale)),fee=Number((total-principal).toFixed(scale));
+      const tagAmount=Number((principal/price).toFixed(9));
+      if(tagAmount<=0){note.textContent='The amount is too small to allocate TAG.';return;}
+      submit.disabled=true;note.textContent='Uploading proof securely…';
+      let path=null;
+      try{
+        const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
+        path=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
+        const upload=await db.storage.from('payment-proofs').upload(path,file,{contentType:file.type,upsert:false});
+        if(upload.error)throw upload.error;
+        note.textContent='Saving your pending purchase…';
+        const {data:settingsNow,error:settingsError}=await db.from('token_settings').select('price_sol_per_tag,price_usd_per_tag').eq('setting_key','current').single();
+        if(settingsError)throw settingsError;
+        const {data:request,error}=await db.from('purchase_requests').insert({
+          user_id:session.user.id,payment_method:'manual_transfer',network:'solana',payment_asset:asset,
+          amount:principal,fee_percent:1,fee_amount:fee,total_amount:total,
+          price_sol_per_tag:settingsNow.price_sol_per_tag,price_usd_per_tag:settingsNow.price_usd_per_tag,
+          requested_tag_amount:tagAmount,token_amount:null,is_simulated:false,status:'pending',
+          transaction_reference:signature,sender_wallet:senderWallet,proof_path:path,manual_admin_verified:false
+        }).select('id').single();
+        if(error)throw error;
+        proofForm.reset();note.textContent='Submitted successfully. Your payment is pending administrator review. TAG will only be credited after approval. Reference: '+request.id;
+      }catch(error){
+        if(path)await db.storage.from('payment-proofs').remove([path]).catch(()=>{});
+        note.textContent=error.message||'Could not submit payment proof.';
+      }finally{submit.disabled=false;}
+    });
+
     if(testMode)say('Your account is ready. Connect to continue with your purchase.');
     else if(!saleEnabled)say('Purchases are temporarily paused. Do not send funds.',true);
     else if(pendingVerification)say('A payment is awaiting verification. Retry verification; do not send another payment.');
