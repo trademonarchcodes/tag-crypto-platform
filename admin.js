@@ -17,7 +17,7 @@ function renderPurchases(){
  const body=$('purchase-admin-rows');if(!body)return;body.replaceChildren();
  const q=($('purchase-search')?.value||'').trim().toLowerCase(),filter=$('purchase-filter')?.value||'all';
  const rows=purchases.filter(r=>(filter==='all'||r.status===filter)&&[r.user_id,r.payment_method,r.amount,r.fee_amount,r.total_amount,r.payment_asset,r.transaction_reference,r.status,r.is_simulated?'simulated test':'',internalTestIds.has(r.user_id)?'internal test':'member'].some(v=>String(v??'').toLowerCase().includes(q)));
- if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,purchases.length?'No submissions match this filter.':'No purchase submissions received.');td.colSpan=13;body.append(tr);return;}
+ if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,purchases.length?'No submissions match this filter.':'No purchase submissions received.');td.colSpan=14;body.append(tr);return;}
  rows.forEach(r=>{
   const tr=document.createElement('tr');
   cell(tr,String(r.user_id||'').slice(0,8)+'…');const classification=cell(tr,internalTestIds.has(r.user_id)?'Internal test':'Member');if(internalTestIds.has(r.user_id))classification.className='admin-state pending';cell(tr,date(r.created_at));cell(tr,r.is_simulated?'SIMULATED TEST · no SOL':r.payment_method);
@@ -35,7 +35,7 @@ function renderPurchases(){
   const actions=cell(tr,'');actions.className='admin-actions';
   if(r.status==='pending')for(const next of ['approved','rejected']){
    const b=document.createElement('button');b.type='button';b.className=next==='approved'?'admin-approve':'admin-reject';b.textContent=next==='approved'?'Approve & credit':'Reject';
-   if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated){b.disabled=true;b.title='Server-side Solana verification is required before approval.';}
+   if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated&&r.payment_method!=='manual_transfer'){b.disabled=true;b.title='Server-side Solana verification is required before approval.';}
    b.addEventListener('click',async()=>{
     const prompt=next==='approved'
       ?(r.payment_method==='manual_transfer'?'MANUAL PAYMENT CHECK: Open the attached receipt and independently inspect the transaction signature on Solscan. Confirm the receiving address, asset, exact total and sender. Only approve if the transfer is confirmed and matches this request.':'')
