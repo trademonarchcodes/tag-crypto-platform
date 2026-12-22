@@ -28,8 +28,6 @@
 <form id="manual-proof-form" class="manual-proof-form">
 <label for="manual-payment-asset">Asset sent</label><select id="manual-payment-asset" required><option value="SOL">SOL · Solana</option><option value="USDT">USDT · Solana only</option></select>
 <label for="manual-payment-amount">Amount sent (including the 1% fee)</label><input id="manual-payment-amount" type="number" min="0.000001" step="0.000001" placeholder="Exact total sent" required>
-<label for="manual-transaction-reference">Solana transaction signature (required)</label><input id="manual-transaction-reference" type="text" minlength="80" maxlength="100" placeholder="Paste the transaction ID / signature from Phantom or Solscan" autocomplete="off" spellcheck="false" required><small class="field-help">This is NOT your wallet address. Open the completed transfer in Phantom or Solscan and copy its transaction signature. It is usually a long string of letters and numbers.</small>
-<label for="manual-sender-wallet">Your sending wallet address</label><input id="manual-sender-wallet" type="text" minlength="32" maxlength="44" placeholder="Your own Phantom / sending wallet address" autocomplete="off" spellcheck="false" required><small class="field-help">Enter the wallet you sent the funds FROM. Do not enter the TAG receiving address shown above.</small>
 <label for="manual-payment-proof">Payment proof (JPG, PNG, WEBP or PDF · max 5 MB)</label><input id="manual-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
 <button class="button" id="manual-proof-submit" type="submit">Submit payment for admin review</button>
 <p id="manual-proof-status" class="page-message" role="status" aria-live="polite"></p>
