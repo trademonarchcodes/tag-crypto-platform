@@ -157,7 +157,11 @@
       const v=selected();
       if(testMode){note.textContent='The internal test account uses its simulated purchase flow; no receipt or real transfer is needed.';return;}
       if(!saleEnabled){note.textContent='Purchases are paused. Do not send funds.';return;}
-      if(!file||file.size>5242880||!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){note.textContent='Choose a JPG, PNG, WEBP or PDF file no larger than 5 MB.';return;}
+      const proofMimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif',avif:'image/avif',pdf:'application/pdf'};
+      const proofExt=file?.name?.split('.').pop()?.toLowerCase()||'';
+      const allowedProofMimes=Object.values(proofMimeByExt);
+      const proofMime=proofMimeByExt[proofExt]||(allowedProofMimes.includes(file?.type)?file.type:'');
+      if(!file||file.size<=0||file.size>5242880||!proofMime){note.textContent='Unsupported receipt format. Upload a JPG, PNG, WEBP, HEIC/HEIF, AVIF or PDF file no larger than 5 MB.';return;}
       const price=asset==='SOL'?priceSol:priceUsd,scale=asset==='SOL'?9:6;
       if(!Number.isFinite(amount)||amount<=0||!price){note.textContent='Enter the exact amount sent.';return;}
       const total=Number(amount.toFixed(scale)),principal=Number((total/1.01).toFixed(scale)),fee=Number((total-principal).toFixed(scale));
@@ -166,9 +170,9 @@
       submit.disabled=true;note.textContent='Uploading proof securely…';
       let path=null;
       try{
-        const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
+        const ext=proofExt.replace(/[^a-z0-9]/g,'');
         path=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
-        const upload=await db.storage.from('payment-proofs').upload(path,file,{contentType:file.type,upsert:false});
+        const upload=await db.storage.from('payment-proofs').upload(path,file,{contentType:proofMime,upsert:false});
         if(upload.error)throw upload.error;
         note.textContent='Saving your pending purchase…';
         const {data:settingsNow,error:settingsError}=await db.from('token_settings').select('price_sol_per_tag,price_usd_per_tag').eq('setting_key','current').single();
