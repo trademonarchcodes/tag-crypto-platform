@@ -30,7 +30,7 @@ function renderPurchases(){
    proof.addEventListener('click',async()=>{proof.disabled=true;try{const {data,error}=await db.storage.from('payment-proofs').createSignedUrl(r.proof_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer');}catch(e){const msg=$('admin-message');if(msg)msg.textContent=e.message||'Could not open proof.';}finally{proof.disabled=false;}});
    proofCell.append(proof);
   }else proofCell.textContent='Not attached';
-  const chain=cell(tr,r.is_simulated?'Simulated · no on-chain payment':(r.manual_admin_verified?'Admin verified · Aptos':'Awaiting Aptos verification'));chain.className='admin-state '+((r.chain_verified_at||r.is_simulated)?'approved':'pending');
+  const chain=cell(tr,r.is_simulated?'Simulated · no on-chain payment':(r.manual_admin_verified?'Admin verified · '+r.payment_asset+' / '+String(r.network||'').toUpperCase():'Awaiting '+r.payment_asset+' / '+String(r.network||'').toUpperCase()+' verification'));chain.className='admin-state '+((r.chain_verified_at||r.manual_admin_verified||r.is_simulated)?'approved':'pending');
   const st=cell(tr,r.status||'unknown');st.className='admin-state '+(r.status||'unknown');
   const actions=cell(tr,'');actions.className='admin-actions';
   if(r.status==='pending')for(const next of ['approved','rejected']){
