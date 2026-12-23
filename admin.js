@@ -35,11 +35,11 @@ function renderPurchases(){
   const actions=cell(tr,'');actions.className='admin-actions';
   if(r.status==='pending')for(const next of ['approved','rejected']){
    const b=document.createElement('button');b.type='button';b.className=next==='approved'?'admin-approve':'admin-reject';b.textContent=next==='approved'?'Approve & credit':'Reject';
-   if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated&&r.payment_method!=='manual_transfer'){b.disabled=true;b.title='Server-side Solana verification is required before approval.';}
+   if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated&&r.payment_method!=='manual_transfer'){b.disabled=true;b.title='Legacy Solana wallet payments are retired and cannot be approved.';}
    b.addEventListener('click',async()=>{
     const prompt=next==='approved'
       ?(r.payment_method==='manual_transfer'?'MANUAL PAYMENT CHECK: Independently verify the incoming USDT transfer on the Aptos network using the TAG Aptos receiving address, exact amount and transfer time. Check the transaction on an independent Aptos explorer or Bybit deposit history. A screenshot alone is not proof. Only approve after the transfer is visible and matches this request.':'')
-      ||(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'The server has verified this '+r.payment_asset+' transfer on Solana. Confirm the 1% fee and purchase amount before approving. Approval will credit the member’s internal TAG dashboard balance.')
+      ||(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'This is a legacy Solana wallet request and is not eligible for approval under the current Aptos-only payment system. Approval will credit the member’s internal TAG dashboard balance.')
       :'Reject this purchase request?';
     if(!confirm(prompt))return;b.disabled=true;
     try{
