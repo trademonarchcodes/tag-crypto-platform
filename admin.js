@@ -38,22 +38,15 @@ function renderPurchases(){
    if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated&&r.payment_method!=='manual_transfer'){b.disabled=true;b.title='Server-side Solana verification is required before approval.';}
    b.addEventListener('click',async()=>{
     const prompt=next==='approved'
-      ?(r.payment_method==='manual_transfer'?'MANUAL PAYMENT CHECK: Open the attached receipt and independently inspect the transaction signature on Solscan. Confirm the receiving address, asset, exact total and sender. Only approve if the transfer is confirmed and matches this request.':'')
+      ?(r.payment_method==='manual_transfer'?'MANUAL PAYMENT CHECK: Open the attached receipt and independently verify the incoming transfer on Solana using the TAG receiving address, asset, exact amount and transfer time. A screenshot alone is not proof. Only approve after the transfer is visible on-chain and matches this request.':'')
       ||(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'The server has verified this '+r.payment_asset+' transfer on Solana. Confirm the 1% fee and purchase amount before approving. Approval will credit the member’s internal TAG dashboard balance.')
       :'Reject this purchase request?';
     if(!confirm(prompt))return;b.disabled=true;
     try{
      if(next==='approved'){
       if(r.payment_method==='manual_transfer'){
-       if(!r.proof_path||!r.transaction_reference||!r.sender_wallet)throw new Error('Manual submission is missing proof or transaction details.');
-       const total=Number(r.total_amount),scale=r.payment_asset==='SOL'?9:6;
-       const attestation={
-        manual_admin_verified:true,chain_verified_at:new Date().toISOString(),
-        chain_recipient:r.payment_asset==='SOL'?'7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU':'ADrJjkMknMcFocDMey2oEBd8hf8jVSXs2Zg3stgAXHbc',
-        chain_amount_lamports:r.payment_asset==='SOL'?Math.round(total*1e9):null,
-        chain_amount_atomic:r.payment_asset==='USDT'?Math.round(total*1e6):null,
-        chain_token_mint:r.payment_asset==='USDT'?'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB':null
-       };
+       if(!r.proof_path)throw new Error('Manual submission is missing its payment receipt.');
+       const attestation={manual_admin_verified:true};
        const {error:attestError}=await db.from('purchase_requests').update(attestation).eq('id',r.id).eq('status','pending');
        if(attestError)throw attestError;
       }
