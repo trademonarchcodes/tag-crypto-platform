@@ -20,7 +20,7 @@ function renderPurchases(){
  if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,purchases.length?'No submissions match this filter.':'No purchase submissions received.');td.colSpan=14;body.append(tr);return;}
  rows.forEach(r=>{
   const tr=document.createElement('tr');
-  cell(tr,String(r.user_id||'').slice(0,8)+'…');const classification=cell(tr,internalTestIds.has(r.user_id)?'Internal test':'Member');if(internalTestIds.has(r.user_id))classification.className='admin-state pending';cell(tr,date(r.created_at));cell(tr,r.is_simulated?'SIMULATED TEST · no SOL':r.payment_method);
+  cell(tr,String(r.user_id||'').slice(0,8)+'…');const classification=cell(tr,internalTestIds.has(r.user_id)?'Internal test':'Member');if(internalTestIds.has(r.user_id))classification.className='admin-state pending';cell(tr,date(r.created_at));cell(tr,r.is_simulated?'SIMULATED TEST · no external payment':(r.payment_asset+' · '+String(r.network||'').toUpperCase()));
   cell(tr,fmt(r.amount)+' '+(r.payment_asset||'—'));cell(tr,fmt(r.fee_amount??(Number(r.amount||0)*.01))+' '+(r.payment_asset||'—'));
   cell(tr,fmt(r.total_amount??(Number(r.amount||0)*1.01))+' '+(r.payment_asset||'—'));cell(tr,r.token_amount==null?'Pending approval':fmt(r.token_amount)+' TAG');
   cell(tr,r.payment_asset);cell(tr,r.transaction_reference);
@@ -35,16 +35,16 @@ function renderPurchases(){
   const actions=cell(tr,'');actions.className='admin-actions';
   if(r.status==='pending')for(const next of ['approved','rejected']){
    const b=document.createElement('button');b.type='button';b.className=next==='approved'?'admin-approve':'admin-reject';b.textContent=next==='approved'?'Approve & credit':'Reject';
-   if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated&&r.payment_method!=='manual_transfer'){b.disabled=true;b.title='Legacy Solana wallet payments are retired and cannot be approved.';}
+   if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated&&r.payment_method!=='crypto_transfer'){b.disabled=true;b.title='Legacy Solana wallet payments are retired and cannot be approved.';}
    b.addEventListener('click',async()=>{
     const prompt=next==='approved'
-      ?(r.payment_method==='manual_transfer'?'MANUAL PAYMENT CHECK: Independently verify the incoming USDT transfer on the Aptos network using the TAG Aptos receiving address, exact amount and transfer time. Check the transaction on an independent Aptos explorer or Bybit deposit history. A screenshot alone is not proof. Only approve after the transfer is visible and matches this request.':'')
-      ||(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'This is a legacy Solana wallet request and is not eligible for approval under the current Aptos-only payment system. Approval will credit the member’s internal TAG dashboard balance.')
+      ?(r.payment_method==='crypto_transfer'?'PAYMENT CHECK: Independently verify the incoming '+r.payment_asset+' transfer on '+String(r.network||'').toUpperCase()+' using the matching TAG receiving address and exact amount. For SOL or USDT on Solana, check Solscan; for USDT on Aptos, check an Aptos explorer or Bybit deposit history. A screenshot alone is not proof. Only approve after the incoming transfer is visible and matches this request.':'')
+      ||(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'This is an unverified payment request. Approval will credit the member’s internal TAG dashboard balance.')
       :'Reject this purchase request?';
     if(!confirm(prompt))return;b.disabled=true;
     try{
      if(next==='approved'){
-      if(r.payment_method==='manual_transfer'){
+      if(r.payment_method==='crypto_transfer'){
        if(!r.proof_path)throw new Error('Manual submission is missing its payment receipt.');
        const attestation={manual_admin_verified:true};
        const {error:attestError}=await db.from('purchase_requests').update(attestation).eq('id',r.id).eq('status','pending');
