@@ -1,18 +1,43 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711"><title>Buy TAG | TAG Member</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="member-pages.css"></head>
 <body><div class="member-app" data-section="buy-tag"><header class="member-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/tag-official-logo-download.jpg" alt="TAG"><span>TAG<span class="brand-dot">.</span></span></a><div class="member-header-user"><span id="member-email"></span><button type="button" data-tag-signout>Log out</button></div></header>
-<main class="member-page"><div class="page-heading"><div><span class="section-kicker">YOUR TAG ACCOUNT</span><h1>Buy TAG</h1><p>Pay for TAG using USDT on the Aptos network.</p></div><div class="member-greeting">Welcome, <strong id="member-name">Member</strong></div></div>
-<div id="member-notice" class="member-notice"><strong>TAG purchases use USDT on Aptos only.</strong> Send USDT only over the Aptos network to the locked TAG receiving address below. Do not send SOL or USDT on Solana, Ethereum, Tron, or any other network. Upload your payment receipt for administrator review. No TAG is credited until the incoming transfer is independently verified.</div>
+<main class="member-page"><div class="page-heading"><div><span class="section-kicker">YOUR TAG ACCOUNT</span><h1>Buy TAG</h1><p>Choose USDT on Aptos, SOL on Solana, or USDT on Solana.</p></div><div class="member-greeting">Welcome, <strong id="member-name">Member</strong></div></div>
+<div id="member-notice" class="member-notice"><strong>Three supported payment methods.</strong> Choose one of the listed networks and use only its matching address. Upload your receipt after sending. No TAG is credited until the incoming transfer is independently verified.</div>
 <section class="page-panel price-display-panel"><span class="section-kicker">CURRENT TAG PRICE</span><h2 id="member-tag-price">Loading current price…</h2><p id="member-tag-price-updated" class="disclosure">Prices are set by TAG administration.</p></section>
-<section class="page-panel payment-address-panel"><span class="section-kicker">OFFICIAL PAYMENT NETWORK</span><h2>USDT · Aptos</h2><p>Send only USDT using the Aptos network to this locked TAG receiving address. No wallet connection is required; transfer directly from your exchange or wallet, then submit your receipt below.</p><div class="copy-address-card"><div class="copy-address-heading"><span class="asset-chip usdt-chip">USDT</span><strong>USDT on Aptos receiving address</strong></div><code id="tag-aptos-usdt-address">0x81f06ae47a309dee5e4e8470fe0546587287ebe933e7e432a9349f82fe49a41c</code><button type="button" class="copy-address-button" data-copy-address="tag-aptos-usdt-address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span>Copy Aptos USDT address</span></button></div><p class="address-warning">Important: Use the Aptos network only. Do not send USDT over Solana, Ethereum, Tron, or another network. Payments sent on the wrong network may be lost.</p><p id="address-copy-status" class="page-message" role="status" aria-live="polite"></p></section>
+<section class="page-panel payment-address-panel">
+<span class="section-kicker">CHOOSE YOUR PAYMENT NETWORK</span><h2>Three ways to pay for TAG</h2>
+<p>Select the exact asset and network you will use. Send only to the matching address shown below.</p>
+<label for="tag-payment-method">Payment method</label>
+<select id="tag-payment-method" class="payment-method-select">
+<option value="aptos_usdt">USDT · Aptos network</option>
+<option value="sol_sol">SOL · Solana network</option>
+<option value="sol_usdt">USDT · Solana network</option>
+</select>
+<div class="copy-address-card payment-address-option" data-payment-address="aptos_usdt">
+<div class="copy-address-heading"><span class="asset-chip usdt-chip">USDT</span><strong>USDT · Aptos</strong></div>
+<code id="tag-aptos-usdt-address">0x81f06ae47a309dee5e4e8470fe0546587287ebe933e7e432a9349f82fe49a41c</code>
+<button type="button" class="copy-address-button" data-copy-address="tag-aptos-usdt-address"><span aria-hidden="true">▣</span> Copy Aptos USDT address</button>
+</div>
+<div class="copy-address-card payment-address-option" data-payment-address="sol_sol" hidden>
+<div class="copy-address-heading"><span class="asset-chip sol-chip">SOL</span><strong>SOL · Solana</strong></div>
+<code id="tag-sol-address">7NyKQSfbquAKDLLJEywfqgPk7pXMbif6TzfN1kJygFdU</code>
+<button type="button" class="copy-address-button" data-copy-address="tag-sol-address"><span aria-hidden="true">▣</span> Copy Solana SOL address</button>
+</div>
+<div class="copy-address-card payment-address-option" data-payment-address="sol_usdt" hidden>
+<div class="copy-address-heading"><span class="asset-chip usdt-chip">USDT</span><strong>USDT · Solana</strong></div>
+<code id="tag-sol-usdt-address">ADrJjkMknMcFocDMey2oEBd8hf8jVSXs2Zg3stgAXHbc</code>
+<button type="button" class="copy-address-button" data-copy-address="tag-sol-usdt-address"><span aria-hidden="true">▣</span> Copy Solana USDT address</button>
+</div>
+<p class="address-warning">Network warning: USDT on Aptos must be sent on Aptos. USDT on Solana must be sent on Solana. SOL must be sent on Solana. Never mix networks. Wrong-network transfers may be lost.</p>
+<p id="address-copy-status" class="page-message" role="status" aria-live="polite"></p></section>
 <section class="page-panel manual-proof-panel">
 <span class="section-kicker">MANUAL TRANSFER CONFIRMATION</span>
 <h2>Already sent your payment?</h2>
 <p>Send USDT on Aptos, then upload your receipt and enter the exact total sent. Your purchase stays pending until an administrator independently verifies the incoming Aptos transfer.</p>
 <form id="manual-proof-form" class="manual-proof-form">
-<label>Payment asset and network</label><input type="hidden" id="manual-payment-asset" value="USDT"><div class="payment-network-lock">USDT · Aptos network only</div>
+<label>Selected payment method</label><div id="selected-payment-method" class="payment-network-lock">USDT · Aptos network</div>
 <label for="manual-payment-amount">Amount sent (including the 1% fee)</label><small>Enter the exact total that arrived at the TAG receiving wallet.</small><input id="manual-payment-amount" type="number" min="0.000001" step="0.000001" placeholder="Exact total sent" required>
-<label for="manual-payment-proof">Aptos USDT payment receipt (JPG, PNG, WEBP, HEIC/HEIF, AVIF or PDF · max 5 MB)</label><input id="manual-payment-proof" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.pdf" required>
+<label for="manual-payment-proof">Payment receipt (JPG, PNG, WEBP, HEIC/HEIF, AVIF or PDF · max 5 MB)</label><input id="manual-payment-proof" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.pdf" required>
 <button class="button" id="manual-proof-submit" type="submit">Submit payment for admin review</button>
 <p id="manual-proof-status" class="page-message" role="status" aria-live="polite"></p>
 </form></section>
