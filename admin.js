@@ -30,7 +30,7 @@ function renderPurchases(){
    proof.addEventListener('click',async()=>{proof.disabled=true;try{const {data,error}=await db.storage.from('payment-proofs').createSignedUrl(r.proof_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer');}catch(e){const msg=$('admin-message');if(msg)msg.textContent=e.message||'Could not open proof.';}finally{proof.disabled=false;}});
    proofCell.append(proof);
   }else proofCell.textContent='Not attached';
-  const chain=cell(tr,r.is_simulated?'Simulated · no on-chain payment':(r.chain_verified_at?'Verified · slot '+(r.chain_slot??'—'):'Not verified'));chain.className='admin-state '+((r.chain_verified_at||r.is_simulated)?'approved':'pending');
+  const chain=cell(tr,r.is_simulated?'Simulated · no on-chain payment':(r.manual_admin_verified?'Admin verified · Aptos':'Awaiting Aptos verification'));chain.className='admin-state '+((r.chain_verified_at||r.is_simulated)?'approved':'pending');
   const st=cell(tr,r.status||'unknown');st.className='admin-state '+(r.status||'unknown');
   const actions=cell(tr,'');actions.className='admin-actions';
   if(r.status==='pending')for(const next of ['approved','rejected']){
@@ -38,7 +38,7 @@ function renderPurchases(){
    if(next==='approved'&&!r.chain_verified_at&&!r.is_simulated&&r.payment_method!=='manual_transfer'){b.disabled=true;b.title='Server-side Solana verification is required before approval.';}
    b.addEventListener('click',async()=>{
     const prompt=next==='approved'
-      ?(r.payment_method==='manual_transfer'?'MANUAL PAYMENT CHECK: Open the attached receipt and independently verify the incoming transfer on Solana using the TAG receiving address, asset, exact amount and transfer time. A screenshot alone is not proof. Only approve after the transfer is visible on-chain and matches this request.':'')
+      ?(r.payment_method==='manual_transfer'?'MANUAL PAYMENT CHECK: Independently verify the incoming USDT transfer on the Aptos network using the TAG Aptos receiving address, exact amount and transfer time. Check the transaction on an independent Aptos explorer or Bybit deposit history. A screenshot alone is not proof. Only approve after the transfer is visible and matches this request.':'')
       ||(r.is_simulated?'Approve this clearly marked simulated test purchase? It will credit the internal TAG dashboard balance. No SOL was transferred.':'The server has verified this '+r.payment_asset+' transfer on Solana. Confirm the 1% fee and purchase amount before approving. Approval will credit the member’s internal TAG dashboard balance.')
       :'Reject this purchase request?';
     if(!confirm(prompt))return;b.disabled=true;
@@ -61,29 +61,6 @@ function renderPurchases(){
    });actions.append(b);
   }else actions.textContent='Reviewed';
   body.append(tr);
- });
-}
-async function setupUsdtReceivingAccount(){
- const check=$('check-usdt-account'),note=$('usdt-account-status');
- if(!check||!note)return;
- const destination='ADrJjkMknMcFocDMey2oEBd8hf8jVSXs2Zg3stgAXHbc';
- const mintAddress='Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
- const inspect=async()=>{
-  const web3=window.solanaWeb3,spl=window.splToken||window.SplToken;
-  if(!web3||!spl?.getAssociatedTokenAddressSync)throw new Error('Solana token tools did not load. Refresh and try again.');
-  const connection=new web3.Connection(web3.clusterApiUrl('mainnet-beta'),'confirmed');
-  const owner=new web3.PublicKey(destination),mint=new web3.PublicKey(mintAddress);
-  const ata=spl.getAssociatedTokenAddressSync(mint,owner,false,spl.TOKEN_PROGRAM_ID,spl.ASSOCIATED_TOKEN_PROGRAM_ID);
-  const info=await connection.getAccountInfo(ata);
-  if(!info){note.textContent='The locked Bybit destination has no initialized USDT token account yet. Do not accept USDT payments until Bybit confirms the deposit address is enabled for Solana USDT.';return;}
-  const parsed=spl.unpackAccount(ata,info,spl.TOKEN_PROGRAM_ID);
-  if(!parsed.mint.equals(mint)||!parsed.owner.equals(owner))throw new Error('The destination token account does not match the locked USDT mint and receiving address.');
-  note.textContent='USDT receiving account is initialized and ready. Locked destination: '+destination+' · USDT token account: '+ata.toString();
- };
- check.addEventListener('click',async()=>{
-  check.disabled=true;note.textContent='Checking the locked Bybit USDT receiving account on Solana…';
-  try{await inspect();}catch(e){note.textContent=e.message||'Could not check the USDT receiving account.';}
-  finally{check.disabled=false;}
  });
 }
 async function loadTokenPricing(){
@@ -121,7 +98,7 @@ async function load(){
  const {data:testIds,error:testError}=await db.rpc('admin_internal_test_user_ids');if(testError)throw testError;internalTestIds=new Set((testIds||[]).map(String));
  const requests=[];
  if(needsMembers)requests.push(db.from('profiles').select('id,full_name,email,created_at').order('created_at',{ascending:false}).limit(500));
- if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,is_simulated,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,price_usd_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,proof_path,sender_wallet,status,chain_verified_at,chain_slot,chain_amount_lamports,chain_amount_atomic,chain_token_mint,created_at').order('created_at',{ascending:false}).limit(500));
+ if(needsPurchases)requests.push(db.from('purchase_requests').select('id,user_id,payment_method,is_simulated,amount,fee_percent,fee_amount,total_amount,price_sol_per_tag,price_usd_per_tag,requested_tag_amount,payment_asset,token_amount,transaction_reference,proof_path,manual_admin_verified,sender_wallet,status,chain_verified_at,chain_slot,chain_amount_lamports,chain_amount_atomic,chain_token_mint,created_at').order('created_at',{ascending:false}).limit(500));
  const results=await Promise.all(requests);let i=0;
  if(needsMembers){const r=results[i++];if(r.error)throw r.error;members=r.data||[];}
  if(needsPurchases){const r=results[i++];if(r.error)throw r.error;purchases=r.data||[];}
