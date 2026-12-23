@@ -116,3 +116,9 @@
 .payment-address-panel .copy-address-button.copied{background:linear-gradient(115deg,#16845a,#116044);border-color:#75e0b4}
 .payment-address-panel .copy-address-card code{font-size:13px;line-height:1.8;letter-spacing:.1px}
 @media(max-width:520px){.payment-address-panel .copy-address-button{width:100%;min-height:56px;font-size:14px}}
+
+.payment-method-select{width:100%;min-height:52px;padding:12px 15px;border:1px solid #b77cff70;border-radius:12px;background:#100c19;color:#fff;font:800 15px var(--font)}
+.payment-address-option[hidden]{display:none!important}
+.payment-address-option .copy-address-button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:13px 18px;border:1px solid #d8b5ff;border-radius:13px;background:linear-gradient(115deg,#9b55e8,#6235a0 55%,#40236d);box-shadow:0 8px 22px #6e3da944;color:#fff;font:900 14px var(--font)}
+.payment-address-option .copy-address-button.copied{background:linear-gradient(115deg,#16845a,#116044);border-color:#75e0b4}
+.payment-address-option .copy-address-button:focus-visible,.payment-method-select:focus-visible{outline:3px solid #f0dfff;outline-offset:3px}
