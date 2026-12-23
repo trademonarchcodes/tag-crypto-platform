@@ -104,3 +104,5 @@
 .manual-proof-panel{display:grid;gap:13px}.manual-proof-form{display:grid;gap:10px}.manual-proof-form label{color:#d8c9e7;font:750 13px var(--font)}.manual-proof-form input,.manual-proof-form select{width:100%;min-height:48px;padding:11px 13px;border:1px solid #ffffff2b;border-radius:10px;background:#0c0914;color:#fff;font:600 14px var(--font)}.manual-proof-form input[type=file]{padding:9px}.manual-proof-form button{min-height:48px;font-weight:850}.manual-proof-form button:disabled{opacity:.55;cursor:wait}
 
 .manual-proof-form .field-help{display:block;margin:-5px 0 5px;color:#bcaecb;font:500 12px/1.55 var(--font)}.manual-proof-form input:focus-visible{outline:2px solid #b77cff;outline-offset:2px}
+
+.payment-network-lock{display:block;padding:13px 15px;margin:0 0 12px;border:1px solid rgba(183,124,255,.35);border-radius:12px;background:rgba(183,124,255,.08);color:#fff;font-weight:800;letter-spacing:.02em}
