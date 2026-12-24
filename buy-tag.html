@@ -33,11 +33,11 @@
 <section class="page-panel manual-proof-panel">
 <span class="section-kicker">MANUAL TRANSFER CONFIRMATION</span>
 <h2>Already sent your payment?</h2>
-<p>Send USDT on Aptos, then upload your receipt and enter the exact total sent. Your purchase stays pending until an administrator independently verifies the incoming Aptos transfer.</p>
+<p>Send your payment using the selected network, then upload your receipt and enter the exact total sent. Your purchase stays pending until an administrator independently verifies the incoming Aptos transfer.</p>
 <form id="manual-proof-form" class="manual-proof-form">
 <label>Selected payment method</label><div id="selected-payment-method" class="payment-network-lock">USDT · Aptos network</div>
 <label for="manual-payment-amount">Amount sent (including the 1% fee)</label><small>Enter the exact total that arrived at the TAG receiving wallet.</small><input id="manual-payment-amount" type="number" min="0.000001" step="0.000001" placeholder="Exact total sent" required>
-<label for="manual-payment-proof">Payment receipt (JPG, PNG, WEBP, HEIC/HEIF, AVIF or PDF · max 5 MB)</label><input id="manual-payment-proof" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.pdf" required>
+<label for="manual-payment-proof">Payment receipt (JPG, PNG, WEBP, HEIC/HEIF, AVIF or PDF · max 5 MB)</label><input id="manual-payment-proof" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,application/pdf" required>
 <button class="button" id="manual-proof-submit" type="submit">Submit payment for admin review</button>
 <p id="manual-proof-status" class="page-message" role="status" aria-live="polite"></p>
 </form></section>
