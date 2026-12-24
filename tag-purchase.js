@@ -16,7 +16,7 @@ try{
  const {data:testAllowed,error:te}=await db.rpc('can_run_internal_payment_test');if(te)throw te;testMode=testAllowed===true;
  $('tag-payment-method')?.addEventListener('change',updateMethod);updateMethod();
  const form=$('manual-proof-form'),note=$('manual-proof-status'),submit=$('manual-proof-submit'),file=$('manual-payment-proof');
- if(testMode){note.textContent='Internal test account: simulated purchases only. No real payment or receipt is required.';file.required=false;file.disabled=true;}
+ if(testMode){note.textContent='Internal test account: simulated purchases only. Receipt upload is optional; no real payment will be made.';file.required=false;file.disabled=false;}
  if(!saleEnabled&&!testMode){note.textContent='Purchases are temporarily paused. Do not send funds.';submit.disabled=true;}
  form?.addEventListener('submit',async e=>{
   e.preventDefault();if(!saleEnabled&&!testMode){note.textContent='Purchases are paused. Do not send funds.';return;}
@@ -37,7 +37,7 @@ try{
    const {data:pr,error:pe}=await db.from('token_settings').select('price_usd_per_tag,price_sol_per_tag').eq('setting_key','current').single();if(pe)throw pe;
    const payload={user_id:session.user.id,payment_method:testMode?'simulated_test':'crypto_transfer',network:testMode?'aptos':m.network,payment_asset:testMode?'USDT':m.asset,amount:principal,fee_percent:1,fee_amount:fee,total_amount:total,price_usd_per_tag:pr.price_usd_per_tag,price_sol_per_tag:pr.price_sol_per_tag,requested_tag_amount:tokens,token_amount:null,is_simulated:testMode,status:'pending',proof_path:path,manual_admin_verified:false};
    const {data:req,error}=await db.from('purchase_requests').insert(payload).select('id').single();if(error)throw error;
-   form.reset();updateMethod();if(testMode){file.disabled=true;file.required=false;}
+   form.reset();updateMethod();if(testMode){file.disabled=false;file.required=false;}
    note.textContent=testMode?'Simulated test purchase submitted for admin review. No funds were transferred. Reference: '+req.id:m.label+' payment submitted. Awaiting administrator verification. TAG will only be credited after the incoming transfer is confirmed. Reference: '+req.id;
   }catch(err){if(path)await db.storage.from('payment-proofs').remove([path]);note.textContent=err.message||'Could not submit purchase. Please try again.';}
   finally{submit.disabled=false;}
