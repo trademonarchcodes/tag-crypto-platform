@@ -26,12 +26,12 @@ try{
   const unitPrice=m.asset==='SOL'?priceSol:priceUsd,tokens=Number((principal/unitPrice).toFixed(9));if(tokens<=0){note.textContent='The amount is too small to allocate TAG.';return;}
   let path=null;
   if(!testMode){
-   const byExt={jpg:['image/jpeg','jpg'],jpeg:['image/jpeg','jpg'],png:['image/png','png'],webp:['image/webp','webp'],heic:['image/heic','heic'],heif:['image/heif','heif'],avif:['image/avif','avif'],pdf:['application/pdf','pdf']};
-   const ext=receipt?.name?.split('.').pop()?.toLowerCase()||'',allowed=byExt[ext],mime=allowed?.[0];
-   if(!receipt||!allowed||receipt.size<=0||receipt.size>5242880||(receipt.type&&receipt.type!==mime)){note.textContent='Unsupported receipt format. Choose JPG, PNG, WEBP, HEIC, HEIF, AVIF or PDF, no larger than 5 MB.';return;}
+   const byExt={jpg:{mime:'image/jpeg',ext:'jpg',aliases:['image/jpeg','image/jpg']},jpeg:{mime:'image/jpeg',ext:'jpg',aliases:['image/jpeg','image/jpg']},png:{mime:'image/png',ext:'png',aliases:['image/png']},webp:{mime:'image/webp',ext:'webp',aliases:['image/webp']},heic:{mime:'image/heic',ext:'heic',aliases:['image/heic','image/heic-sequence','image/heic-sequence']},heif:{mime:'image/heif',ext:'heif',aliases:['image/heif','image/heif-sequence']},avif:{mime:'image/avif',ext:'avif',aliases:['image/avif']},pdf:{mime:'application/pdf',ext:'pdf',aliases:['application/pdf']}};
+   const originalExt=receipt?.name?.split('.').pop()?.toLowerCase()||'',mimeType=(receipt?.type||'').toLowerCase(),byMime=Object.values(byExt).find(v=>v.aliases.includes(mimeType)),allowed=byExt[originalExt]||((!originalExt||mimeType==='application/octet-stream')?byMime:null);
+   if(!receipt||!allowed||receipt.size<=0||receipt.size>5242880||(mimeType&&mimeType!=='application/octet-stream'&&!allowed.aliases.includes(mimeType))){note.textContent='Unsupported receipt format. Upload JPG, PNG, WEBP, HEIC, HEIF, AVIF or PDF, up to 5 MB. If the file came from WhatsApp, save it to your phone first and select the saved file.';return;}
    submit.disabled=true;note.textContent='Uploading receipt securely…';
-   try{path=session.user.id+'/'+crypto.randomUUID()+'.'+allowed[1];const up=await db.storage.from('payment-proofs').upload(path,receipt,{contentType:mime,upsert:false});if(up.error)throw up.error;}
-   catch(err){submit.disabled=false;note.textContent=err.message||'Receipt upload failed. Check the file type and try again.';return;}
+   try{path=session.user.id+'/'+crypto.randomUUID()+'.'+allowed.ext;const up=await db.storage.from('payment-proofs').upload(path,receipt,{contentType:allowed.mime,cacheControl:'3600',upsert:false});if(up.error)throw up.error;}
+   catch(err){submit.disabled=false;note.textContent='Receipt upload failed: '+(err.message||'Please try again.');return;}
   }else{submit.disabled=true;note.textContent='Submitting simulated test purchase…';}
   try{
    const {data:pr,error:pe}=await db.from('token_settings').select('price_usd_per_tag,price_sol_per_tag').eq('setting_key','current').single();if(pe)throw pe;
